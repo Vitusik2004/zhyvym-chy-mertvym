@@ -103,7 +103,7 @@ select{min-height:44px;max-width:100%;padding:8px 10px;border:3px solid var(--k)
 .candle{position:relative;width:34px;height:96px;margin:4px auto 2px;--h:100%}.candle::before{content:"";position:absolute;bottom:0;left:4px;width:26px;height:calc(var(--h)*.7 + 8px);background:linear-gradient(90deg,#f3e3bf,#fffaf0 45%,#e2c993);border:3px solid var(--k);border-radius:6px 6px 3px 3px;transition:height 1s linear}.candle::after{content:"";position:absolute;left:9px;bottom:calc(var(--h)*.7 + 9px);width:16px;height:24px;background:radial-gradient(circle at 50% 70%,#fff3b0,#ffb03a 55%,#e8702a);border-radius:50% 50% 50% 50%/70% 70% 34% 34%;transition:bottom 1s linear;animation:cfl .5s infinite alternate;box-shadow:0 0 22px 8px #ffb03a88}@keyframes cfl{to{transform:scale(.88,1.12) skewX(4deg)}}.candle.dim::after{opacity:.4}.cn{font-size:32px;color:var(--mut);opacity:.5}.cn.on{color:#e8702a;opacity:1}
 /* ---------- sea ---------- */
 .voyc{position:relative;min-height:300px;border:4px solid var(--k);border-radius:22px;box-shadow:0 7px 0 var(--k);overflow:hidden;background:#1f8fdc;display:flex;align-items:flex-end}.voyc canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:22% 50%}.voyc .tt{max-width:14ch}.voyt{position:relative;padding:18px;display:grid;gap:9px;justify-items:start;width:100%}@media (max-width:700px){.voyt p{background:none!important;padding:0!important}.voyc{flex-direction:column;align-items:stretch;background:#143a80;min-height:0}.voyc canvas{position:static;height:220px}.voyt{margin-top:-34px;padding:0 14px 16px}}.voyt p{max-width:46ch;padding:8px 13px;border-radius:12px;background:rgba(26,16,40,.86);color:#fff6e2;font-size:15px}
-.world{display:grid;gap:18px;align-items:start}@media (min-width:1000px){.world{grid-template-columns:minmax(0,1fr) 372px}}
+.world{display:grid;gap:18px;align-items:start}@media (min-width:1000px){.world{grid-template-columns:minmax(0,1fr) 372px}#postC{grid-column:1/-1}}
 .mapc{padding:14px}
 .mapbox{margin:4px -4px 0;height:min(66vh,600px);min-height:340px;border:3px solid var(--k);border-radius:16px;overflow:auto;scrollbar-width:thin;background:#e3cf9d;overscroll-behavior:contain;cursor:grab;touch-action:pan-x pan-y}.mapbox.grab{cursor:grabbing;user-select:none}.mapbox:focus-visible{outline:4px solid var(--vio);outline-offset:2px}
 .mapin{position:relative;overflow:hidden}.mapin svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -455,6 +455,7 @@ html:`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><de
       <div class="mapz"><p>Звання мандрівника: <b id="voyR"></b></p><button type="button" id="mzS" class="w">Я тут</button><button type="button" id="mzA" class="w">Весь світ</button><button type="button" id="mzO" aria-label="Віддалити">−</button><button type="button" id="mzI" aria-label="Наблизити">+</button></div>
       <div class="voyst" id="voySt"></div></div>
     <aside class="cd panel" id="panel" aria-live="polite"></aside>
+    <div class="cd" id="postC" hidden></div>
   </section>
   <div class="g2"><div class="cd evc" id="dEvent"></div><div class="cd" id="dChoice"></div></div>
   <div class="g2"><div class="cd" id="dStones"></div><div class="cd" id="dMemory"></div></div>
