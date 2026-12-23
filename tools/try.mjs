@@ -40,7 +40,8 @@ try{const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:dpr,c
     const assets={upload:async f=>{const id='up'+(++n),a=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));await window.__up(id,btoa(s),f.type);return{id,url:'/_blob/'+id}},delete:async()=>{},list:async()=>[]};
     window.claude={use:async k=>k==='db'?db:k==='assets'?assets:k==='user'?{isOwner:async()=>!guest,canEdit:async()=>!guest}:null}},[X.D,as==='guest']);
   await p.goto(HOME);await p.waitForFunction(()=>window.__T,null,{timeout:20000}).catch(()=>errs.add('гра не відкрилася'));await p.waitForTimeout(1800);
-  const run=c=>p.evaluate(c=>window.__T(c),c);if(as==='demo'){await run("closeIntro();document.querySelectorAll('.ovl').forEach(o=>o.hidden=true)");await p.waitForTimeout(500)}
+  // a window that waits for a tap must not hold up the next steps
+  const run=c=>p.evaluate(c=>{const v=window.__T(c);return v&&v.then?Promise.race([v,new Promise(r=>setTimeout(r,6000))]):v},c);if(as==='demo'){await run("closeIntro();document.querySelectorAll('.ovl').forEach(o=>o.hidden=true)");await p.waitForTimeout(500)}
   for(const s of steps)try{let m;if(m=/^wait (\d+)$/.exec(s))await p.waitForTimeout(+m[1]);else if(m=/^shot (\S+)$/.exec(s)){const f=path.join(outDir(),'try-'+m[1]+'.png');await p.screenshot({path:f});console.log('знімок '+f)}else if(m=/^tap (.+)$/.exec(s))await p.locator(m[1]).first().click({timeout:5000});else if(m=/^fill (.+?) = (.*)$/s.exec(s))await p.locator(m[1]).first().fill(m[2]);else{const v=await run(s);if(v!=null&&typeof v!=='object')console.log(String(v).slice(0,500))}}catch(e){errs.add(s.slice(0,60)+': '+e.message.split('\n')[0])}
   console.log(errs.size?'Помилки:\n'+[...errs].slice(0,12).map(e=>' · '+e).join('\n'):'Помилок немає.');process.exitCode=errs.size?1:0;
 }finally{await b.close()}
