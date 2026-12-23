@@ -404,9 +404,9 @@ function voyStat(v){const R=routePts();if(!R.length)return{mi:0,all:0,c:0,n:0,x:
  const a=R[k],b=R[k+1];let f=0,x=a.x,y=a.y;if(b){f=Math.max(0,Math.min(1,(v-a.u)/Math.max(1,b.u-a.u)));mi+=len[k]*f;const p=quad(a,bend(a,b),b,f);x=p[0];y=p[1]}
  const c=R.slice(0,k+1).filter(p=>!p.g).length;return{mi:Math.round(mi),all:Math.round(all),c,n:R.filter(p=>!p.g).length,f,k,x,y,a,b,isle:(R.slice(0,k+1).filter(p=>!p.g).pop()||R[0]).s.name,sea:v>=3e9?'Край Карти':seaAt(x,y),rank:SAILR.reduce((r,q)=>c>=q[0]?q[1]:r,'')}}
 const SAILR=[[0,'Прибережний плавець'],[3,'Юнга далеких вод'],[6,'Мореплавець'],[9,'Керманич'],[10,'Той, хто пройшов Браму'],[14,'Підкорювач Хребта'],[17,'Вовк Нового Обрію'],[20,'Той, хто бачить край'],[21,'Володар Краю Карти']];
-// map squares opened by the ship
+// map squares opened by the ship: its whole wake along the Great Way and everything found on free voyages
 const SECX=12,SECY=6,secOf=(x,y)=>Math.max(0,Math.min(SECX-1,Math.floor(x/(GW/SECX))))+SECX*Math.max(0,Math.min(SECY-1,Math.floor(y/(GH/SECY)))),secName=k=>'АБВГДЕЖЗИКЛМ'[k%SECX]+(Math.floor(k/SECX)+1);
-function seenSecs(){const S=new Set(Object.keys(inv.seen||{}).map(Number));const R=routePts(),st=voyStat(reach());R.forEach((p,i)=>{if(i<=st.k)S.add(secOf(p.x,p.y))});S.add(secOf(st.x,st.y));S.add(secOf(HOMEPOS.x,HOMEPOS.y));return S}
+function seenSecs(){const S=new Set(Object.keys(inv.seen||{}).map(Number));const R=routePts(),st=voyStat(reach());for(let i=0;i<=st.k&&i<R.length;i++){const a=R[i],b=R[i+1],to=!b?0:i<st.k?1:st.f;for(let q=0;q<=to;q+=.1){const p=b?quad(a,bend(a,b),b,q):[a.x,a.y];S.add(secOf(p[0],p[1]))}}S.add(secOf(st.x,st.y));S.add(secOf(HOMEPOS.x,HOMEPOS.y));return S}
 const PLACES=[{id:'svoboda',g:'⚑',name:'Острів Вільного Ранку',short:'Вільний Ранок',x:850,y:58,unlock:0,need:'liberation',desc:'Колишній Острів Кайданів. Ти визволив його у великій війні, і тепер тут майорить твій прапор. Люди острова завжди нагодують твою команду і сховають від Патруля.',task:'Раз на тиждень зроби щось для людей поруч: допоможи, навчи, підтримай. Острів пам\'ятає добро.'},{id:'clock',g:'⧗',name:'Острів Повільного Годинника',short:'Повільний Годинник',x:410,y:172,unlock:3e7,desc:'Тут один день триває як рік. Пірати, що виходять звідси, повертаються мудрішими, а дехто — сивим.',task:'Один день повного фокусу: 8 годин глибокої роботи без телефону й соцмереж. За такий день Claude нарахує нагороду як за тиждень.'}];
 const EVENTS=[
  {n:'Штиль',d:'Море гладке, як скло. Спокійний день: скрині без змін.'},
@@ -1562,7 +1562,8 @@ const deskBtn=(id,t,cls,before)=>deskOn()?btn(cls||'mini gold',t,()=>{if(before)
 const marked=(mk,d)=>entries.some(e=>e.mk===mk&&(!d||isToday(e)));
 $('dkX').addEventListener('click',closeDesk);$('btnDesk').addEventListener('click',()=>openDesk());
 /* ---- the version of the game and what is new in it, the newest first: [version, news for everybody, news about the journal window] ---- */
-const NEWS=[['2026.12.24','Збереження стало надійнішим. На повільному зв\'язку гра спершу чекає на твої дані й ніколи не записує старе поверх нового, а якщо щось не збереглося, каже про це внизу екрана.'],
+const NEWS=[['2026.12.24.1','Туман на карті лишився тільки там, де твій корабель ще не був: усе море вздовж пройденого шляху тепер відкрите.'],
+  ['2026.12.24','Збереження стало надійнішим. На повільному зв\'язку гра спершу чекає на твої дані й ніколи не записує старе поверх нового, а якщо щось не збереглося, каже про це внизу екрана.'],
   ['2026.12.23.8','Виправлено карту: у грі, що почалася ще до великого світу, острови й Корони стояли на старих місцях. Тепер вони розійшлися по всіх п\'яти морях.'],
   ['2026.12.23.7','Дика пошта: на кожному з 48 диких островів тепер хтось живе. Познайомся, збирай марки в «Альбом мандрівника», розвозь листи й склади з марок лист до себе. На телефоні людей на пристані видно краще.','Дика пошта: мешканці 48 диких островів, марки й листи'],
   ['2026.12.23.6','Кнопка «Весь світ» на карті тепер справді показує весь світ одразу, навіть на телефоні: дорогу крізь п\'ять морів, володіння Корон, форти, обидва проходи й твій корабель. Торкнися будь-якого моря чи острова, і карта наблизить це місце.','Капітане, я намалював огляд усього світу! На карті натисни «Весь світ»: видно всі п\'ять морів, і де чиє володіння. Торкаєшся моря, і воно наближається.'],
