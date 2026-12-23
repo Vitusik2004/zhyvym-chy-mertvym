@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // Opens the game in a browser with a stand-in for its storage, to look at a change before it goes to everybody. Nothing is sent anywhere.
-//   node tools/try.mjs [--as demo|new|guest] [--size 390x844] [--dpr 1] [--dark] [--data saved.json] [--dir folder] [--pack folder] "step;;step"
+//   node tools/try.mjs [--as demo|new|guest] [--size 390x844] [--dpr 1] [--dark] [--calm] [--weak] [--data saved.json] [--dir folder] [--pack folder] "step;;step"
 //   node tools/try.mjs "go('people','wanted');;wait 800;;shot board"
 // step: wait <ms> · shot <name> (→ .sync/try-<name>.png) · tap <css> · fill <css> = <text> · anything else is code of the page: all its functions are within reach
 // --as new: the first visit of a new person; guest: somebody without a copy of their own; demo (usual): an invented captain. --data: {"poster/main":{…},"entries/x":{…}}
+// --calm: a person who asked the system for less motion; --weak: a phone with little memory (simpler graphics).
 // --dir: another copy of the game instead of game/; --pack: a package made by tools/pack.mjs answers in place of npm, to see how an older copy brings itself up to date.
 // Needs Playwright with its Chromium. Fonts and three.js are fetched once and kept in .sync/net; when cdnjs is closed, three.js comes from the npm registry.
 import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import crypto from 'node:crypto';import {createRequire} from 'node:module';import {execFileSync} from 'node:child_process';
 import {opts,die,outDir,GAME} from './lib.mjs';import {board} from './players.mjs';
-const O=opts(process.argv.slice(2)),as=O.val('--as')||'demo',[W,H]=(O.val('--size')||'390x844').split('x').map(Number),dpr=+(O.val('--dpr')||1),dark=O.flag('--dark'),file=O.val('--data'),dir=path.resolve(O.val('--dir')||GAME),pack=O.val('--pack'),steps=(O.rest[0]||'wait 800;;shot page').split(';;').map(s=>s.trim()).filter(Boolean);
+const O=opts(process.argv.slice(2)),as=O.val('--as')||'demo',[W,H]=(O.val('--size')||'390x844').split('x').map(Number),dpr=+(O.val('--dpr')||1),dark=O.flag('--dark'),calm=O.flag('--calm'),weak=O.flag('--weak'),file=O.val('--data'),dir=path.resolve(O.val('--dir')||GAME),pack=O.val('--pack'),steps=(O.rest[0]||'wait 800;;shot page').split(';;').map(s=>s.trim()).filter(Boolean);
 const need=createRequire(import.meta.url),pw=['playwright','playwright-core','/opt/node22/lib/node_modules/playwright'].map(n=>{try{return need(n)}catch{return null}}).find(Boolean);if(!pw)die('потрібен Playwright: npm i --no-save playwright');
 const NET=path.join(outDir(),'net');fs.mkdirSync(NET,{recursive:true});
 const curl=(u,f)=>{try{execFileSync('curl',['-fsSL','-m','30','-A','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36','-o',f,u],{stdio:'ignore'});return true}catch{fs.rmSync(f,{force:true});return false}};
@@ -30,7 +31,8 @@ const X=as==='demo'&&!file?demo():{D:file?JSON.parse(fs.readFileSync(file,'utf8'
 const look=f=>path.basename(f)==='page.js'?fs.readFileSync(f,'utf8').replace(/\}\s*$/,'window.__T=c=>eval(c);\n}\n'):fs.readFileSync(f);
 const TYPE={html:'text/html',js:'application/javascript',webp:'image/webp',css:'text/css'},HOME='https://try.game/';
 const b=await pw.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-try{const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:dpr,colorScheme:dark?'dark':'light'}),errs=new Set(),up=new Map();
+try{const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:dpr,colorScheme:dark?'dark':'light',reducedMotion:calm?'reduce':'no-preference'}),errs=new Set(),up=new Map();
+  if(weak)await p.addInitScript(()=>Object.defineProperty(navigator,'deviceMemory',{get:()=>2}));
   p.on('pageerror',e=>errs.add(e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED/.test(m.text()))errs.add(m.text())});await p.exposeFunction('__up',(id,s,type)=>{up.set(id,[Buffer.from(s,'base64'),type])});
   await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.protocol==='data:'||u.protocol==='blob:')return r.continue();if(u.origin+'/'!==HOME){if(/unpkg|jsdelivr/.test(u.host)){const m=pack&&/@[^/]+\/(.+)$/.exec(u.pathname),f=m&&path.join(path.resolve(pack),path.normalize('/'+m[1]));return f&&fs.existsSync(f)?r.fulfill({body:look(f),contentType:TYPE.js,headers:{'access-control-allow-origin':'*'}}):r.abort()}const t=net(u.href);return t?r.fulfill({body:t,contentType:/fonts\.googleapis/.test(u.host)?'text/css':/gstatic/.test(u.host)?'font/woff2':'application/javascript',headers:{'access-control-allow-origin':'*'}}):r.abort()}
     const n=decodeURIComponent(u.pathname.slice(1))||'index.html';if(n.startsWith('_blob/')){const q=up.get(n.slice(6));return r.fulfill(q?{body:q[0],contentType:q[1]}:{body:fs.readFileSync(path.join(GAME,'p/cap.webp')),contentType:'image/webp'})}
