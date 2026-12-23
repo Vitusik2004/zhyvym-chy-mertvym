@@ -263,7 +263,7 @@ const WILDS={
  zheoda:{n:'Кришталева Печера',u:3.4e8,x:505,y:318,d:'Розколотий камінь, а всередині ціле небо з фіолетових кристалів. Якщо заспівати, він підспівує другим голосом.',h:'На південному сході камінь ковтнув нічне небо. Чесно-чесно!'},
  korin:{n:'Корінь Світу',u:3.4e8,x:520,y:70,d:'Корінь дерева, яке росте десь угорі, може навіть на твоєму острові. З нього крапає солодка вода, і кожна крапля пахне дощем.',h:'На північному сході з неба росте корінь. З нього крапає компот. Майже компот.'}};
 const D=()=>h.inv.deep||{},LL=()=>D().lamps||{},lit=()=>Object.keys(LL()).length,won=()=>passed('g2'),found=k=>!!(D().wild&&D().wild[k]);
-const save=fn=>saveInv(n=>{const d=n.deep=n.deep||{at:new Date().toISOString()};d.lamps=d.lamps||{};d.met=d.met||{};fn(d,n)}),bad=e=>note('Не вдалося зберегти: '+(e&&e.message||e));
+const save=fn=>saveInv(n=>{const d=n.deep=n.deep||{at:new Date().toISOString()};d.lamps=d.lamps||{};d.met=d.met||{};fn(d,n)}),bad=()=>{};
 const day=s=>{const d=new Date(s);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()},used=()=>new Set(Object.values(LL()).map(q=>q.e));
 // deeds whose light is still free: everything good written down since the day of arrival
 const deeds=()=>{if(!D().at)return[];const u=used(),d0=day(D().at);return h.entries.filter(e=>(+e.amount||0)>0&&e.by!=='duel'&&e.at&&day(e.at)>=d0&&!u.has(e.id)).slice().sort((a,b)=>a.at<b.at?1:-1)};
