@@ -23,5 +23,6 @@ export const gameFiles=()=>{const all=[];(function dir(p){for(const e of fs.read
 // cuts one function or one value out of the page, so that the tools always follow the rules of the game itself
 export function cutter(page){
   const cut=(start,open)=>{const i=page.indexOf(start);if(i<0)die('у сторінці гри немає «'+start+'», онови tools/');let q='',d=0;for(let k=page.indexOf(open,i);k<page.length;k++){const c=page[k];if(q){if(c==='\\')k++;else if(c===q)q='';continue}if(c==="'"||c==='"'||c==='`'){q=c;continue}if('{[('.includes(c))d++;else if('}])'.includes(c)&&!--d)return page.slice(i,k+1)}die('не вдалося прочитати «'+start+'»')};
-  return{value:(start,open)=>cut(start,open),fn:n=>cut('function '+n+'(','{')}}
+  const line=start=>{const i=page.indexOf(start);if(i<0)die('у сторінці гри немає «'+start+'», онови tools/');const j=page.indexOf('\n',i);return page.slice(i,j<0?undefined:j)};
+  return{value:(start,open)=>cut(start,open),fn:n=>cut('function '+n+'(','{'),line}}
 export function outDir(){fs.mkdirSync(SYNC,{recursive:true});return SYNC}

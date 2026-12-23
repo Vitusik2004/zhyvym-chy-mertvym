@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Opens the game in a browser with a stand-in for its storage, to look at a change before it goes to everybody. Nothing is sent anywhere.
-//   node tools/try.mjs [--as demo|new|guest] [--size 390x844] [--dpr 1] [--dark] [--data saved.json] [--dir folder] "step;;step"
+//   node tools/try.mjs [--as demo|new|guest] [--size 390x844] [--dpr 1] [--dark] [--data saved.json] [--dir folder] [--pack folder] "step;;step"
 //   node tools/try.mjs "go('people','wanted');;wait 800;;shot board"
 // step: wait <ms> · shot <name> (→ .sync/try-<name>.png) · tap <css> · fill <css> = <text> · anything else is code of the page: all its functions are within reach
 // --as new: the first visit of a new person; guest: somebody without a copy of their own; demo (usual): an invented captain. --data: {"poster/main":{…},"entries/x":{…}}
+// --dir: another copy of the game instead of game/; --pack: a package made by tools/pack.mjs answers in place of npm, to see how an older copy brings itself up to date.
 // Needs Playwright with its Chromium. Fonts and three.js are fetched once and kept in .sync/net; when cdnjs is closed, three.js comes from the npm registry.
 import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import crypto from 'node:crypto';import {createRequire} from 'node:module';import {execFileSync} from 'node:child_process';
 import {opts,die,outDir,GAME} from './lib.mjs';import {board} from './players.mjs';
-const O=opts(process.argv.slice(2)),as=O.val('--as')||'demo',[W,H]=(O.val('--size')||'390x844').split('x').map(Number),dpr=+(O.val('--dpr')||1),dark=O.flag('--dark'),file=O.val('--data'),dir=path.resolve(O.val('--dir')||GAME),steps=(O.rest[0]||'wait 800;;shot page').split(';;').map(s=>s.trim()).filter(Boolean);
+const O=opts(process.argv.slice(2)),as=O.val('--as')||'demo',[W,H]=(O.val('--size')||'390x844').split('x').map(Number),dpr=+(O.val('--dpr')||1),dark=O.flag('--dark'),file=O.val('--data'),dir=path.resolve(O.val('--dir')||GAME),pack=O.val('--pack'),steps=(O.rest[0]||'wait 800;;shot page').split(';;').map(s=>s.trim()).filter(Boolean);
 const need=createRequire(import.meta.url),pw=['playwright','playwright-core','/opt/node22/lib/node_modules/playwright'].map(n=>{try{return need(n)}catch{return null}}).find(Boolean);if(!pw)die('потрібен Playwright: npm i --no-save playwright');
 const NET=path.join(outDir(),'net');fs.mkdirSync(NET,{recursive:true});
 const curl=(u,f)=>{try{execFileSync('curl',['-fsSL','-m','30','-A','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36','-o',f,u],{stdio:'ignore'});return true}catch{fs.rmSync(f,{force:true});return false}};
@@ -25,15 +26,16 @@ function demo(){const c={};vm.createContext(c);vm.runInContext(['fruits','looks'
   return{D,board:'window.BOARD='+JSON.stringify({at:day(0),players:M.map(([id,name,nick,bounty,week,streak,fruit,branch,ws],i)=>({id,name,nick,she:!!i,bounty,week,streak,since:day(30),updated:day(0),fruit,fruitName:c.FRU.doc(fruit).name,branch,ws,look:look(30+i),ship:{name:'',lv:2},duel:true,pic:'none',log:[]}))})}}
 const X=as==='demo'&&!file?demo():{D:file?JSON.parse(fs.readFileSync(file,'utf8')):{},board:board()};
 
+// the page is one closed block of code: this line lets the steps look inside it
+const look=f=>path.basename(f)==='page.js'?fs.readFileSync(f,'utf8').replace(/\}\s*$/,'window.__T=c=>eval(c);\n}\n'):fs.readFileSync(f);
 const TYPE={html:'text/html',js:'application/javascript',webp:'image/webp',css:'text/css'},HOME='https://try.game/';
 const b=await pw.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
 try{const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:dpr,colorScheme:dark?'dark':'light'}),errs=new Set(),up=new Map();
   p.on('pageerror',e=>errs.add(e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED/.test(m.text()))errs.add(m.text())});await p.exposeFunction('__up',(id,s,type)=>{up.set(id,[Buffer.from(s,'base64'),type])});
-  await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.protocol==='data:'||u.protocol==='blob:')return r.continue();if(u.origin+'/'!==HOME){if(/unpkg|jsdelivr/.test(u.host))return r.abort();const t=net(u.href);return t?r.fulfill({body:t,contentType:/fonts\.googleapis/.test(u.host)?'text/css':/gstatic/.test(u.host)?'font/woff2':'application/javascript',headers:{'access-control-allow-origin':'*'}}):r.abort()}
+  await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.protocol==='data:'||u.protocol==='blob:')return r.continue();if(u.origin+'/'!==HOME){if(/unpkg|jsdelivr/.test(u.host)){const m=pack&&/@[^/]+\/(.+)$/.exec(u.pathname),f=m&&path.join(path.resolve(pack),path.normalize('/'+m[1]));return f&&fs.existsSync(f)?r.fulfill({body:look(f),contentType:TYPE.js,headers:{'access-control-allow-origin':'*'}}):r.abort()}const t=net(u.href);return t?r.fulfill({body:t,contentType:/fonts\.googleapis/.test(u.host)?'text/css':/gstatic/.test(u.host)?'font/woff2':'application/javascript',headers:{'access-control-allow-origin':'*'}}):r.abort()}
     const n=decodeURIComponent(u.pathname.slice(1))||'index.html';if(n.startsWith('_blob/')){const q=up.get(n.slice(6));return r.fulfill(q?{body:q[0],contentType:q[1]}:{body:fs.readFileSync(path.join(GAME,'p/cap.webp')),contentType:'image/webp'})}
     if(n==='board.js')return r.fulfill({body:X.board,contentType:TYPE.js});const f=path.join(dir,n);if(!f.startsWith(dir)||!fs.existsSync(f))return r.fulfill({status:404,body:''});
-    // the page is one closed block of code: this line lets the steps look inside it
-    r.fulfill({body:n==='page.js'?fs.readFileSync(f,'utf8').replace(/\}\s*$/,'window.__T=c=>eval(c);\n}\n'):fs.readFileSync(f),contentType:TYPE[n.split('.').pop()]||'application/octet-stream'})});
+    r.fulfill({body:look(f),contentType:TYPE[n.split('.').pop()]||'application/octet-stream'})});
   await p.addInitScript(([D,guest])=>{const C=v=>v===undefined?v:JSON.parse(JSON.stringify(v)),snap=d=>({exists:!!d,data:()=>C(d)}),hear={},docs=c=>({docs:Object.keys(D).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.split('/')[1],data:()=>C(D[k])}))}),no=()=>Object.assign(new Error('permission denied'),{code:'permission_denied'});window.__D=D;
     const say=q=>{const c=q.split('/')[0];for(const f of hear[q]||[])setTimeout(()=>f(snap(D[q])),20);for(const f of hear[c+'/*']||[])setTimeout(()=>f(docs(c)),20)},on=(k,first)=>(cb,er)=>{if(guest){setTimeout(()=>er&&er(no()),50);return()=>{}}(hear[k]=hear[k]||[]).push(cb);setTimeout(()=>cb(first()),50);return()=>{hear[k]=hear[k].filter(f=>f!==cb)}};
     const db={doc:q=>({onSnapshot:on(q,()=>snap(D[q])),get:async()=>{if(guest)throw no();return snap(D[q])},set:async v=>{D[q]=C(v);say(q)},update:async v=>{D[q]={...D[q],...C(v)};say(q)},delete:async()=>{delete D[q];say(q)}}),collection:c=>({get:async()=>docs(c),onSnapshot:on(c+'/*',()=>docs(c))})};let n=0;
