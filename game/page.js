@@ -2,6 +2,8 @@
 {
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('uk-UA');
+// the store lends its data for reading only, a change made there is lost without a word: the game always works on a copy of its own
+const dataOf=s=>{const v=s&&s.exists!==false&&s.data();return v?JSON.parse(JSON.stringify(v)):null};
 const sign=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RANKS=[[0,'Ще ніхто не чув цього імені'],[1e6,'Місцевий бешкетник'],[1e7,'Відома загроза на узбережжі'],[5e7,'Капітан, про якого шепочуть у портах'],[1e8,'Небезпечний мореплавець'],[3e8,'Гроза кількох морів'],[1e9,'Легенда, якої бояться адмірали'],[3e9,'Той, хто змінює світ']];
@@ -214,7 +216,7 @@ async function foreign(noDb){const u=await Promise.race([Promise.resolve(window.
 function guest(){guestP=guestP||(async()=>{window.__first=1;document.body.classList.add('first');$('intro').hidden=true;if(typeof LOOK==='undefined')await addScript('looks.js');if(typeof START==='undefined')await addScript('start.js');START.open({...HANDS(),edit:'guest',done(){}})})().catch(e=>{console.warn(e);status('Цей щоденник відкривається лише своєму капітанові.')});return guestP}
 function firstVisit(done){if(firstP)return;firstP=(async()=>{
   // ask the store once more: an existing captain must never see this page
-  try{const a=await Promise.race([db.doc('poster/main').get(),new Promise(r=>setTimeout(()=>r(null),6000))]),v=a&&a.exists&&a.data();if(v&&v.fruit){poster={...poster,...v};ownWords();firstP=null;done();return}}catch(e){console.warn(e)}
+  try{const a=await Promise.race([db.doc('poster/main').get(),new Promise(r=>setTimeout(()=>r(null),6000))]),v=dataOf(a);if(v&&v.fruit){poster={...poster,...v};ownWords();firstP=null;done();return}}catch(e){console.warn(e)}
   if(await foreign()){guest();return}
   window.__first=1;document.body.classList.add('first');$('intro').hidden=true;try{await Promise.all([typeof LOOK==='undefined'?addScript('looks.js'):0,typeof START==='undefined'?addScript('start.js'):0])}catch(e){status('Не вдалося відкрити причал для нового капітана. Онови сторінку.');firstP=null;return}
   await START.open({...HANDS(),done(p,w,i){poster={...poster,...p};if(w)setWorld(w);if(i)inv={...invOf(),...i};ownWords();document.body.classList.remove('first');window.__first=0;done()}})})()}
@@ -371,7 +373,7 @@ const SIEGE=Object.fromEntries([...FORTS,SG1,SWELL,SG2].map(q=>[q.id,q]));
 const lampN=()=>Object.keys((inv.deep&&inv.deep.lamps)||{}).length;
 const fortWon=q=>!!(inv.forts&&inv.forts[q.id]);
 // gives every island its place; the text and the order stay as they are saved
-function placeWorld(w){if(!w)return w;for(const L of[w.islands,w.crowns])for(const s of L||[]){const p=GEOPOS[s.id];if(p){s.x=p[0];s.y=p[1]}}return w}
+function placeWorld(w){if(!w)return w;const at=L=>Array.isArray(L)?L.map(s=>{const p=GEOPOS[s.id];return p?{...s,x:p[0],y:p[1]}:s}):L;return{...w,islands:at(w.islands),crowns:at(w.crowns)}}
 const ridgeX=(i,y)=>RID[i]+26*Math.sin(y*.011+i*2)+12*Math.sin(y*.031+i);
 // name of the sea at a point
 function seaAt(x,y){if(x>=ridgeX(1,y))return'Новий Обрій';const n=y<690,s=y>1110;if(!n&&!s){if(y>=780&&y<=1020)return x<ridgeX(0,y)?'Гирло Течії':'Велика Течія';return'Німі Води'}return x<ridgeX(0,y)?(n?'Крижане море':'Світанкове море'):(n?'Сутінкове море':'Бурштинове море')}
@@ -1503,8 +1505,8 @@ function matesSet(){const me=shareD&&shareD.id;boardMe=me&&boardL.find(m=>m.id==
 async function boardOn(){if(!window.BOARD){await GM.ready;await addFirst(GM.extra('board.js'))}const B=window.BOARD,seen=new Set();boardL=(B&&Array.isArray(B.players)?B.players:[]).slice(0,400).map(d=>cleanMate(d,d&&d.id)).filter(m=>m&&!seen.has(m.id)&&seen.add(m.id));matesSet()}
 function matesOn(){const st=(p,fn)=>{try{p.onSnapshot(fn,()=>{})}catch(e){console.warn(e)}};
   boardOn().catch(e=>console.warn('board',e&&e.message));
-  st(db.doc('poster/share'),s=>{shareD=s.exists?s.data():null;matesSet();mateCardLater()});
-  st(db.doc('poster/card'),s=>{cardD=s.exists?s.data():null;mateCardLater()})}
+  st(db.doc('poster/share'),s=>{shareD=dataOf(s);matesSet();mateCardLater()});
+  st(db.doc('poster/card'),s=>{cardD=dataOf(s);mateCardLater()})}
 $('mtX').addEventListener('click',closeMate);$('mcX').addEventListener('click',closeCard);
 for(const[id,fn]of[['mateO',closeMate],['cardO',closeCard]])$(id).addEventListener('click',e=>{if(e.target.id===id)fn()});
 addEventListener('keydown',e=>{if(e.key!=='Escape'||BT||!$('askO').hidden)return;if(!$('deskO').hidden)closeDesk();else if(!$('mateO').hidden)closeMate();else if(!$('cardO').hidden)closeCard()});
@@ -1541,7 +1543,8 @@ const deskBtn=(id,t,cls,before)=>deskOn()?btn(cls||'mini gold',t,()=>{if(before)
 const marked=(mk,d)=>entries.some(e=>e.mk===mk&&(!d||isToday(e)));
 $('dkX').addEventListener('click',closeDesk);$('btnDesk').addEventListener('click',()=>openDesk());
 /* ---- the version of the game and what is new in it, the newest first: [version, news for everybody, news about the journal window] ---- */
-const NEWS=[['2026.12.23.7','Дика пошта: на кожному з 48 диких островів тепер хтось живе. Познайомся, збирай марки в «Альбом мандрівника», розвозь листи й склади з марок лист до себе. На телефоні людей на пристані видно краще.','Дика пошта: мешканці 48 диких островів, марки й листи'],
+const NEWS=[['2026.12.23.8','Виправлено карту: у грі, що почалася ще до великого світу, острови й Корони стояли на старих місцях. Тепер вони розійшлися по всіх п\'яти морях.'],
+  ['2026.12.23.7','Дика пошта: на кожному з 48 диких островів тепер хтось живе. Познайомся, збирай марки в «Альбом мандрівника», розвозь листи й склади з марок лист до себе. На телефоні людей на пристані видно краще.','Дика пошта: мешканці 48 диких островів, марки й листи'],
   ['2026.12.23.6','Кнопка «Весь світ» на карті тепер справді показує весь світ одразу, навіть на телефоні: дорогу крізь п\'ять морів, володіння Корон, форти, обидва проходи й твій корабель. Торкнися будь-якого моря чи острова, і карта наблизить це місце.','Капітане, я намалював огляд усього світу! На карті натисни «Весь світ»: видно всі п\'ять морів, і де чиє володіння. Торкаєшся моря, і воно наближається.'],
   ['2026.12.23.5','У Колодязь Світу тепер можна зазирнути ще до спуску: торкнися його на карті й натисни «Зазирнути вниз». Пів хвилини польоту над підводним містом, сплячим Сонцем і золотою брамою.','У Колодязь тепер можна зазирнути просто з карти! Я ледь не впав, тому тримайся за поручень. Там унизу світять медузи, а Сонце спить і смішно сопе.'],
   ['2026.12.23.4','Колодязь Світу відкрито до самого дна. Корабель спускається туди під парашутом із вітрил, а внизу чекають місто Підсоння, Затонуле Сонце й три ліхтарі, які горять лише від справжніх справ. На плакаті тепер видно, який форт уже можна штурмувати.','Під Колодязем Світу є ціле море! Кажуть, місто там збудоване з перевернутих кораблів, а Сонце висить на ланцюгах і спить. Розбудити його можна трьома справжніми справами: сміливою, терплячою й теплою.'],
@@ -2933,10 +2936,10 @@ $('form').addEventListener('submit',async e=>{
     const got=new Set();let introDone=false;
     let late=false;const go0=()=>{if(!introDone&&poster.fruit&&(got.size===3||late)){introDone=true;openIntro()}},ready=k=>{got.add(k);if(got.size===3){allIn=true;renderVer();mateCardLater()}go0()};
     setTimeout(()=>{late=true;go0()},5000);
-    db.doc('poster/main').onSnapshot(s=>{clearTimeout(timer);if(s.exists)poster={...poster,...s.data()};if(!poster.fruit&&!(s.metadata&&s.metadata.fromCache)&&!introDone){firstVisit(()=>{introDone=true;render();openIntro()});return}ownWords();mainIn();if(poster.look&&rawW&&typeof WORLD0!=='undefined')setWorld(rawW);setEntries();render();ready('p')},fail);
-    db.doc('poster/world').onSnapshot(s=>{clearTimeout(timer);takeWorld(s.exists?s.data():null).then(ok=>{if(ok){render();ready('w')}})},fail);
-    db.doc('poster/inv').onSnapshot(s=>{inv=s.exists?{...invOf(),...s.data()}:invOf();renderDeck();if(world)renderWorld()},()=>{});
-    db.collection('entries').onSnapshot(s=>{clearTimeout(timer);rawE=s.docs.map(d=>d.data());setEntries();render();ready('e')},fail);
+    db.doc('poster/main').onSnapshot(s=>{clearTimeout(timer);if(s.exists)poster={...poster,...dataOf(s)};if(!poster.fruit&&!(s.metadata&&s.metadata.fromCache)&&!introDone){firstVisit(()=>{introDone=true;render();openIntro()});return}ownWords();mainIn();if(poster.look&&rawW&&typeof WORLD0!=='undefined')setWorld(rawW);setEntries();render();ready('p')},fail);
+    db.doc('poster/world').onSnapshot(s=>{clearTimeout(timer);takeWorld(dataOf(s)).then(ok=>{if(ok){render();ready('w')}})},fail);
+    db.doc('poster/inv').onSnapshot(s=>{inv={...invOf(),...dataOf(s)};renderDeck();if(world)renderWorld()},()=>{});
+    db.collection('entries').onSnapshot(s=>{clearTimeout(timer);rawE=s.docs.map(dataOf);setEntries();render();ready('e')},fail);
     matesOn();
   }catch(err){clearTimeout(timer);status('Помилка: '+(err&&err.message||err))}
 })();

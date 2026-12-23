@@ -6,7 +6,8 @@
   {"v":"2026.12.23.4","note":"Колодязь Світу відкрито до самого дна. Корабель спускається туди під парашутом із вітрил, а внизу чекають місто Підсоння, Затонуле Сонце й три ліхтарі, які горять лише від справжніх справ. На плакаті тепер видно, який форт уже можна штурмувати.","files":["deep.js","desk.js","fight.js","folk.js","hu.js","index.html","p/bulba.webp","p/havrylo.webp","p/prokhor.webp","p/ustyna.webp","p/vmid.webp","page.js","sail.js","skin.js"]},
   {"v":"2026.12.23.5","note":"У Колодязь Світу тепер можна зазирнути ще до спуску: торкнися його на карті й натисни «Зазирнути вниз». Пів хвилини польоту над підводним містом, сплячим Сонцем і золотою брамою.","files":["deep.js","desk.js","index.html","page.js","sail.js","skin.js"]},
   {"v":"2026.12.23.6","note":"Кнопка «Весь світ» на карті тепер справді показує весь світ одразу, навіть на телефоні: дорогу крізь п'ять морів, володіння Корон, форти, обидва проходи й твій корабель. Торкнися будь-якого моря чи острова, і карта наблизить це місце.","files":["atlas.js","index.html","page.js","sail.js","skin.js"]},
-  {"v":"2026.12.23.7","note":"Дика пошта: на кожному з 48 диких островів тепер хтось живе. Познайомся, збирай марки в «Альбом мандрівника», розвозь листи й склади з марок лист до себе. На телефоні людей на пристані видно краще.","files":["desk.js","index.html","p/w_bazar.webp","p/w_burshtyn.webp","p/w_byvni.webp","p/w_chas.webp","p/w_chaynyk.webp","p/w_chobit.webp","p/w_choven.webp","p/w_derevo.webp","p/w_hmary.webp","p/w_hoydalka.webp","p/w_hrib.webp","p/w_karusel.webp","p/w_kavun.webp","p/w_kladovyshche.webp","p/w_kniha.webp","p/w_kryga.webp","p/w_kyty.webp","p/w_lihtar.webp","p/w_magnit.webp","p/w_mayak.webp","p/w_mist.webp","p/w_mlyny.webp","p/w_muzyky.webp","p/w_nytka.webp","p/w_oko.webp","p/w_organ.webp","p/w_palats.webp","p/w_parasoli.webp","p/w_pianino.webp","p/w_pisok.webp","p/w_plyashky.webp","p/w_poshta.webp","p/w_ravlyk.webp","p/w_ryba.webp","p/w_ryf.webp","p/w_shahy.webp","p/w_siaivo.webp","p/w_sil.webp","p/w_snihovyk.webp","p/w_sontsia.webp","p/w_syr.webp","p/w_tsyrk.webp","p/w_vechir.webp","p/w_veletni.webp","p/w_vulyky.webp","p/w_yakori.webp","p/w_zirky.webp","p/w_zmii.webp","page.js","post.js","sail.js","skin.js"]}
+  {"v":"2026.12.23.7","note":"Дика пошта: на кожному з 48 диких островів тепер хтось живе. Познайомся, збирай марки в «Альбом мандрівника», розвозь листи й склади з марок лист до себе. На телефоні людей на пристані видно краще.","files":["desk.js","index.html","p/w_bazar.webp","p/w_burshtyn.webp","p/w_byvni.webp","p/w_chas.webp","p/w_chaynyk.webp","p/w_chobit.webp","p/w_choven.webp","p/w_derevo.webp","p/w_hmary.webp","p/w_hoydalka.webp","p/w_hrib.webp","p/w_karusel.webp","p/w_kavun.webp","p/w_kladovyshche.webp","p/w_kniha.webp","p/w_kryga.webp","p/w_kyty.webp","p/w_lihtar.webp","p/w_magnit.webp","p/w_mayak.webp","p/w_mist.webp","p/w_mlyny.webp","p/w_muzyky.webp","p/w_nytka.webp","p/w_oko.webp","p/w_organ.webp","p/w_palats.webp","p/w_parasoli.webp","p/w_pianino.webp","p/w_pisok.webp","p/w_plyashky.webp","p/w_poshta.webp","p/w_ravlyk.webp","p/w_ryba.webp","p/w_ryf.webp","p/w_shahy.webp","p/w_siaivo.webp","p/w_sil.webp","p/w_snihovyk.webp","p/w_sontsia.webp","p/w_syr.webp","p/w_tsyrk.webp","p/w_vechir.webp","p/w_veletni.webp","p/w_vulyky.webp","p/w_yakori.webp","p/w_zirky.webp","p/w_zmii.webp","page.js","post.js","sail.js","skin.js"]},
+  {"v":"2026.12.23.8","note":"Виправлено карту: у грі, що почалася ще до великого світу, острови й Корони стояли на старих місцях. Тепер вони розійшлися по всіх п'яти морях.","files":["index.html","page.js"]}
  ],
  "hash": {
   "atlas.js": "b188dcb1f14f00f8",
@@ -23,7 +24,7 @@
   "folk.js": "736f6b8ba29512a2",
   "fruits.js": "277622eda9b2178b",
   "hu.js": "7ba2d73c014ba6ef",
-  "index.html": "852e83d736507cd4",
+  "index.html": "192fae0023e40e14",
   "kit.js": "f291c286fbe41a05",
   "looks.js": "28746b9456c7c5ac",
   "p/arystarkh.webp": "a37175d7ffe075b6",
@@ -222,7 +223,7 @@
   "p/zlata_f.webp": "85c5cd499fa90b30",
   "p/zlata_j.webp": "6ba1818810fa47de",
   "p/zlata_s.webp": "a39971232c64ca36",
-  "page.js": "e9e581b2fec526e2",
+  "page.js": "bdcdaf9d80456c58",
   "post.js": "a40ba47c6d106a32",
   "sail.js": "f485759f4fbdb08a",
   "skin.js": "29c4cb4faf340e08",
