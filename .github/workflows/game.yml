@@ -1,0 +1,106 @@
+# Three jobs of this repository:
+#   card     somebody has sent a captain's card from the game (an issue) → the card is checked and goes to players/;
+#            a new photo, or numbers that look odd, wait until the author adds the label «прийняти»
+#   clean    the issue is closed → the photo that waited there is taken away
+#   package  the code or the board has changed → a new version of the npm package, from which every copy of the game takes its code
+# The text of an issue is written by strangers: it reaches the tools only through a variable and is never put into a command.
+name: Гра
+on:
+  push:
+    branches: [main]
+    paths: ['game/**', 'players/**', 'tools/**']
+  issues:
+    types: [opened, edited, labeled, closed]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  card:
+    if: >-
+      github.event_name == 'issues' && github.event.action != 'closed' && github.event.issue.state == 'open' &&
+      (startsWith(github.event.issue.title, 'Картка') || startsWith(github.event.issue.title, 'Прибрати картку')) &&
+      (github.event.action != 'labeled' || github.event.label.name == 'прийняти')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      done: ${{ steps.check.outputs.done }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - id: check
+        name: Перевірити картку
+        env:
+          CARD: ${{ github.event.issue.body }}
+          LOGIN: ${{ github.event.issue.user.login }}
+          # only people who can write to this repository can add a label
+          AGREED: ${{ github.event.action == 'labeled' && '1' || '' }}
+        run: bash tools/card.sh check
+      - name: Відповісти
+        if: always()
+        env:
+          CODE: ${{ steps.check.outputs.code }}
+          SHA: ${{ steps.check.outputs.sha }}
+          PHOTO: ${{ steps.check.outputs.photo }}
+        run: bash tools/card.sh answer
+
+  clean:
+    if: github.event_name == 'issues' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: write
+    steps:
+      - name: Прибрати фото, яке чекало
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh api -X DELETE "repos/$GH_REPO/git/refs/heads/photo-$NUMBER" >/dev/null 2>&1 || true
+
+  package:
+    needs: card
+    if: always() && (github.event_name != 'issues' || needs.card.outputs.done == '1')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # one at a time; when several wait, the newest one carries everything
+    concurrency:
+      group: package
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      # npm trusts this very file of this very repository («trusted publisher»), so there is no password and no token anywhere
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Перевірити гру й картки
+        run: node tools/release.mjs && node tools/players.mjs check
+      - id: ready
+        name: Чи налаштовано npm
+        run: |
+          name=$(node -p "const c=JSON.parse(require('fs').readFileSync('tools/config.json','utf8'));c.auto&&c.pkg||''")
+          if [ -z "$name" ]; then echo 'У tools/config.json немає назви пакета (pkg) або auto не true, тому нічого не викладаю.'; exit 0; fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      - name: Викласти нову версію
+        if: steps.ready.outputs.name != ''
+        env:
+          NAME: ${{ steps.ready.outputs.name }}
+        run: |
+          after=$(npm view "$NAME" version)
+          node tools/pack.mjs --out .pack --after "$after"
+          cd .pack && npm publish --access public

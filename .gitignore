@@ -1,0 +1,8 @@
+# made by the tools
+.sync/
+.pack/
+.own/
+game/board.js
+game/faces/
+answer.txt
+node_modules/
