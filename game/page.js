@@ -1234,7 +1234,7 @@ const ico=k=>'<svg class="ico" viewBox="0 0 32 32" aria-hidden="true">'+(ICO[k]|
    poster/share   what this captain agreed to show {on,id,pic:'photo'|'none',duel,photoId,ph,agreed,look?}
    poster/card    the captain's own card, written by the page while sharing is on. It reaches the board as a code.
    Everything on a card was written by somebody else: it is cut, checked and shown only as plain text. */
-const REPO='https://github.com/Vitusik2004/zhyvym-chy-mertvym',PLAY='';
+const REPO='https://github.com/Vitusik2004/zhyvym-chy-mertvym',PLAY='https://claude.ai/artifact/Tr9NGnswFrTuEJMFutPW7x';
 let mates=[],shareD=null,cardD=null,raceBy='bounty',mateView=null,allIn=false,boardL=[],boardMe=null;
 const repoUrl=()=>{const u=REPO||world&&world.repo||'';return/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(u)?u:''};
 const mText=(v,n)=>String(v??'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,n);
