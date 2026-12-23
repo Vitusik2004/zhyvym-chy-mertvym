@@ -197,7 +197,7 @@ function rose(x,y,r,c1='#fff1c9',c2='#c8553d'){let s=dot(0,0,r,'none',`stroke="$
  return at(x,y,1,`<g stroke="${K}" stroke-width="2.6" stroke-linejoin="round">${s}${dot(0,0,r*.12,'#ffc93c')}</g><text y="${f(-r*1.26)}" text-anchor="middle" class="mq" style="fill:#fff;stroke:${K};stroke-width:7px;paint-order:stroke">Пн</text>`)}
 /* pictures of the open sea: [what, x, y, size, looks left, colours or words] */
 const DEC=[
- ['rose',146,166,0.46,0],['rose',2978,1180,0.72,1],['octo',262,1360,0.95,0],['whale',361,1613,1,1],['ship',867,1624,1,1,'#ff8a5a'],['ship',251,1195,0.9,1,'#e8dcff'],['reef',856,1283,1.1,0,0],['reef',86,1459,1,1,2],
+ ['rose',146,166,0.46,0],['rose',2978,1180,0.72,1],['octo',234,1354,0.95,0],['whale',361,1613,1,1],['ship',867,1624,1,1,'#ff8a5a'],['ship',251,1195,0.9,1,'#e8dcff'],['reef',856,1283,1.1,0,0],['reef',86,1459,1,1,2],
  ['reef',977,1745,0.95,1,1],['shoal',592,1437,1.1,0],['shoal',75,1756,0.95,1],['shoal',108,1272,0.9,1],['turtle',702,1140,1,1],['dolphin',482,1602,1,1],['dolphin',966,1404,0.9,0],['fish',262,1261,1,0,'#ffb03a'],
  ['fish',867,1525,0.9,0,'#ff8a9a'],['fish',295,1459,0.9,1,'#ffe27a'],['fisher',537,1184,1,0,'#ff8a5a'],['fisher',53,1602,1,0,'#8fd8ff'],['fisher',889,1712,0.95,0,'#ffe27a'],['kelp',724,1426,0.9,1],['kelp',53,1668,0.85,1],
  ['crab',724,1668,0.8,0],['buoy',372,1701,0.9,1],['buoy',1054,1184,0.9,0],['raft',394,1118,0.95,0],['bottle',790,1635,0.95,0],['bottle',42,1338,0.9,0],['gull',768,1525,1,0],['gull',97,1118,1,1],['gull',163,1756,1,0],
@@ -273,11 +273,11 @@ function base(o){const{GW:W,GH:H,RID,GY,ridgeX,S,secOf,SECX,SECY}=o,side=i=>{con
  const ray=[];for(const[x,y,n]of[[146,166,16],[2978,1180,24],[1790,900,16]])for(let i=0;i<n;i++){const t=i/n*Math.PI*2+.03;ray.push(`M${f(x+Math.cos(t)*120)} ${f(y+Math.sin(t)*120)}L${f(x+Math.cos(t)*3800)} ${f(y+Math.sin(t)*3800)}`)}
  for(let i=1;i<SECX;i++)q+=`M${i*W/SECX} 0V${H}`;for(let i=1;i<SECY;i++)q+=`M0 ${i*H/SECY}H${W}`;
  g+=`<rect width="${W}" height="${H}" fill="url(#hd)"/>`+L(ray.join(''),'#fff',2,'opacity=".2"')+L(q,'#fff',2,'stroke-opacity=".26" stroke-dasharray="3 12"');
- g+=`<g pointer-events="none">${DEC.filter(z=>z[0]!=='note'&&seen(z[1],z[2])).map(pic).join('')}</g>`;
+ g+=`<g class="deco" pointer-events="none">${DEC.filter(z=>z[0]!=='note'&&seen(z[1],z[2])).map(pic).join('')}</g>`;
  // the end of the map: water falls into the sky
  g+=P('M3556 0c-22 120 22 240 0 360s22 240 0 360 22 240 0 360 22 240 0 360 22 240 0 360h60V0z','#fff','opacity=".92"')+L('M3576 30v1740','#8fd8ff',9,'stroke-dasharray="26 18"')+L('M3590 10v1780','#c8f0ff',5,'stroke-dasharray="40 22"');
  const pp=paper(o);if(pp){const id='pc';let R='';for(let k=0;k<SECX*SECY;k++)if(!S.has(k))R+=`M${k%SECX*300} ${(k/SECX|0)*300}h300v300h-300z`;
-  g+=pp+`<clipPath id="${id}"><path d="${R}"/></clipPath><g clip-path="url(#${id})">${L(ray.join(''),'#b98a4a',2.2,'opacity=".34"')}${L(q,'#a87a3c',2,'stroke-opacity=".38" stroke-dasharray="3 12"')}${ell(1870,560,86,82,'none','stroke="#a8743a" stroke-width="11" opacity=".17"')}${ell(1876,564,78,76,'none','stroke="#a8743a" stroke-width="4" opacity=".2"')}${ell(3130,1330,74,72,'none','stroke="#a8743a" stroke-width="12" opacity=".15"')}</g><g pointer-events="none">${DEC.filter(z=>!seen(z[1],z[2])).map(z=>ink(pic(z))).join('')}</g>`}
+  g+=pp+`<clipPath id="${id}"><path d="${R}"/></clipPath><g clip-path="url(#${id})">${L(ray.join(''),'#b98a4a',2.2,'opacity=".34"')}${L(q,'#a87a3c',2,'stroke-opacity=".38" stroke-dasharray="3 12"')}${ell(1870,560,86,82,'none','stroke="#a8743a" stroke-width="11" opacity=".17"')}${ell(1876,564,78,76,'none','stroke="#a8743a" stroke-width="4" opacity=".2"')}${ell(3130,1330,74,72,'none','stroke="#a8743a" stroke-width="12" opacity=".15"')}</g><g class="deco" pointer-events="none">${DEC.filter(z=>!seen(z[1],z[2])).map(z=>ink(pic(z))).join('')}</g>`}
  return g}
 /* a land that is only guessed: dashes on paper */
 const guess=(x,y,r,s,k=1.15,big)=>`<path class="land" d="${coast(x,y,r*Math.sqrt(k),r*.84/Math.sqrt(k),s)}" fill="#ecd6a6" stroke="${big?K:'#8f6530'}" stroke-width="${big?3.4:3}" stroke-dasharray="${big?'9 7':'7 6'}"/>`+L(`M${f(x-r*.5)} ${f(y+r*.3)}l${f(r*.24)} ${f(-r*.34)} ${f(r*.2)} ${f(r*.22)} ${f(r*.26)} ${f(-r*.44)} ${f(r*.34)} ${f(r*.56)}`,'#a87a3c',2.6,'stroke-linejoin="round" opacity=".75"');

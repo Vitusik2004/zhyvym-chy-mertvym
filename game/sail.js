@@ -703,7 +703,7 @@ function voyage(o){const cv=o.canvas,low=!!o.low,red=!!o.reduce,say=(n,...a)=>{c
      const e=d-max(q.R,pr1);if(e<74&&d<nd){nd=d;near=q}}
    for(const p of small){const d=hypot(p.x-x,p.z-z);if(p.rock&&d<p.rock+6){const a=Math.atan2(x-p.x,z-p.z);x=p.x+sin(a)*(p.rock+6);z=p.z+cos(a)*(p.rock+6);if(sh.v>8)bump(p.msg||(p.rock>22?'Крига! Корпус заскрипів.':'Скелі! Тримай кермо.'),.8);sh.v*=.35}
      if(p.arch&&!p.got1&&d<17){p.got1=1;say('sight','arch')}
-     if(p.find&&!p.got&&d<(M.clT>T0?70:15)){p.got=1;splash(p.x,p.z,.8);W.remove(p.g);say('find',p.find,p.key)}}
+     if(p.find&&!p.got&&d<(M.clT>T0?70:15)){p.got=1;o.taken&&o.taken.add(p.key);splash(p.x,p.z,.8);W.remove(p.g);say('find',p.find,p.key)}}
    for(let i=0;i<ridge.length;i++){const w=wall(i,z),d=x-w,zg=abs(z-GZ),lim=mix(90,178,ss(110,350,zg));if(abs(d)<lim){const inGate=zg<62;if(inGate){if(!ridge[i].open){const s=d>0?1:-1;x=w+s*lim;sh.v*=.3;note(shutMsg(i),4);say('shut',i)}else{const c=44;if(abs(z-GZ)>c){z=GZ+(z>GZ?c:-c);sh.v*=1-dt}ridge[i].pass||(ridge[i].pass=1,say('gate',i))}}else{const s=d>0?1:-1;x=w+s*lim;if(sh.v>12)bump('Хребет Світу. Тут немає проходу, лише камінь і піна.',.5);sh.v*=1-1.6*dt}}}
    const m=40;if(x<m||z<m||x>o.W*MI-m||z>o.H*MI-m){x=cl(x,m,o.W*MI-m);z=cl(z,m,o.H*MI-m);sh.v*=1-1.5*dt;note(o.edge||'Край світу. Далі тільки водоспад у небо.',2)}
    sh.x=x;sh.z=z};
