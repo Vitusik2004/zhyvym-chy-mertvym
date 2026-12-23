@@ -124,7 +124,7 @@ const RUMOR=[{name:'Плід Шкарпетки',type:'Особливий',tier:
 // where the files of the game come from: the door (index.html) names the newest version of the author; without a door they lie beside the page
 const GM=window.GAME||{v:'',local:'',odd:false,ready:null,from:n=>[n],extra:n=>[n],pic:p=>p};
 // sums of the doors the author has made; the door of a changed copy has another one, and its card is looked at by the author first
-const DOORS=['chnh6o','1smac37'],doorSum=()=>{const s=document.getElementById('doorJs');return s?codeSum(s.textContent.replace(/LOCAL='[^']*'/,"LOCAL=''").replace(/\r/g,'').trim()):''};
+const DOORS=['1w7pxp7','18jbrxm'],doorSum=()=>{const s=document.getElementById('doorJs');return s?codeSum(s.textContent.replace(/LOCAL='[^']*'/,"LOCAL=''").replace(/\r/g,'').trim()):''};
 const FRD=()=>{const f=typeof poster!=='undefined'&&poster.fruit;return f&&f.id&&typeof FRU!=='undefined'&&FRU.F[f.id]||null};
 const frTr=()=>{const f=FRD();return f?f.tr:{}};
 /* the captain's body: made from the photo in the first visit, or the hero drawn for this game */

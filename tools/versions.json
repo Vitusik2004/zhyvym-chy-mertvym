@@ -1,5 +1,5 @@
 {
- "doors": ["chnh6o","1smac37"],
+ "doors": ["1w7pxp7","18jbrxm"],
  "log": [
   {"v":"2026.12.23","note":"Перша спільна версія","files":"all"}
  ],
@@ -15,7 +15,7 @@
   "fight.js": "9db8db1e0a92e82a",
   "fruits.js": "277622eda9b2178b",
   "hu.js": "3a25005d9284eb5d",
-  "index.html": "96e07cb1291af72e",
+  "index.html": "146ea2900c89d9a7",
   "kit.js": "f291c286fbe41a05",
   "looks.js": "28746b9456c7c5ac",
   "p/arystarkh.webp": "a37175d7ffe075b6",
@@ -144,7 +144,7 @@
   "p/zlata_f.webp": "85c5cd499fa90b30",
   "p/zlata_j.webp": "6ba1818810fa47de",
   "p/zlata_s.webp": "a39971232c64ca36",
-  "page.js": "f822f974cad1e8b0",
+  "page.js": "58a8fcdc00327103",
   "sail.js": "c5eda30c6261b420",
   "skin.js": "23930352373592e1",
   "start.js": "3c393422a4939e1a",

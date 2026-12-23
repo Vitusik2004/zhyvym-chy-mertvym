@@ -39,7 +39,7 @@ body{margin:0}
    3. without a network, or when something is missing, opens the game from the files beside this page.
    OWN is true only in the author's own game: its code lies beside the page, and only the common board comes from the package. */
 (()=>{'use strict';
-const LOCAL='2026.12.2300',PKG='',OWN=false,HOSTS=['https://cdn.jsdelivr.net/npm/','https://unpkg.com/'],BASE=['skin.js','fruits.js','page.js'];
+const LOCAL='2026.12.2300',PKG='zhyvym-chy-mertvym',OWN=false,HOSTS=['https://cdn.jsdelivr.net/npm/','https://unpkg.com/'],BASE=['skin.js','fruits.js','page.js'];
 const door=document.getElementById('door'),say=t=>{door.querySelector('span').textContent=t};
 const VER=/^\d{4}\.\d{1,2}\.\d{1,6}$/,newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
 // a script, or a check that it can be taken
