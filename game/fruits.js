@@ -877,3 +877,300 @@ FRU.art=(id,cls)=>{const f=FRU.F[id],t=f&&f.th;if(!t||!A[id])return'';const m={1
 // the shape alone, for a fruit nobody has seen yet
 FRU.shade=(id,cls)=>FRU.art(id,cls).replace(/(fill|stroke)="(#[0-9a-fA-F]{6}|#fff|#ffffff)"/g,(z,k,c)=>k+'="'+(c===K?K:'#3f3958')+'"');
 FRU.by=name=>FRU.list.find(f=>f.name===name)||null})();
+/* ===== FOES: what the foes can do. Every power has a rule and a scene of its own, and the next one is seen beforehand ===== */
+/* A move: [name, scene of powers.js, rule]. The rule is a row of small words:
+   m strength of the blow (1: the usual one, 0: no blow), n so many blows, th through shields, sb breaks more shields, big first a turn of wind-up (it can be broken),
+   ex stronger against a wounded captain, lo stronger when wounded himself, cp gives back the last blow of the captain, vp drinks the harm, wp sweeps shields and illusions away,
+   bl[p/t] blows of the captain go past, wk[k/t] they are weaker, dt[v/t/name] loses health every turn, lk[t] closes a power, sl[t] powers rest longer, hs[t] the fruit is silent, sn[t] no dodging,
+   hl heals, wl[k] the next blow at him is weaker, ar plates, rg rage, tn[k/t] thorns, dg slips away, mk the next blow is stronger, mu[t] hides what he is up to, sf may trip himself, bk goes back to the health he had, u the last resort */
+const FOES=(()=>{'use strict';
+const {max,min,round,floor,ceil}=Math,rand=Math.random;let H=null;
+/* ---- the moves ---- */
+const S={
+/* the fruits of the rivals */
+kaluzhi:{k:1.2,c:'#5ab4f0',tr:'drop',fun:1,L:[
+ ['Мокрий Слід','pool p=dropw c=#7ac8ff','m.7 sf.3'],
+ ['Бризок в Око','toss p=dropw s=.9 c=#7ac8ff','m.6 bl.3/1'],
+ ['Калюжа під Ногами','pour p=tub','m.8 wk.35/1'],
+ ['Глибока Калюжа','geyser','u m1.3 sl1'],
+ ['Потоп у Склянці','wave','u m1.5 wp']]},
+svitanku:{k:1.25,c:'#ffc23a',tr:'star',L:[
+ ['Ранковий Промінь','beam k=sun p=sun','m.75 bl.3/2'],
+ ['Тепле Світло','feed how=sky p=sun','m0 hl.12'],
+ ['Сонячний Спис','lance p=spear s=1.35','big m2.3 th'],
+ ['Схід Сонця','swell p=sun','u m1.2 bl.35/2'],
+ ['Вічний Полудень','isle by=light p=sun','u m1.4 sn3']]},
+shpylky:{k:.7,c:'#e8486a',tr:'shard',fun:1,L:[
+ ['Колючий Ґудзик','toss p=needle s=.9','m.7 dt.25/3/Укол'],
+ ['Дощ Монет-Голок','volley p=coin form=sky s=.55','n4 m1.1'],
+ ['Їжак із Ложок','dome k=wall p=spoon','m0 tn.3/1 wl.2'],
+ ['Тисяча Шпильок','flock p=needle path=ring','u n8 m1.6'],
+ ['Острів-Подушечка','isle by=grow p=needle','u m1.2 dt.25/2/Укол']]},
+protyahu:{k:.9,c:'#8ad8e8',tr:'leaf',fun:1,L:[
+ ['Чих','puffs p=leaf','m.8 lk2'],
+ ['Холодний Струмінь','breath','m.9 sl1'],
+ ['Двері Навстіж','door p=door','m.8 wp'],
+ ['Вітер Усіх Вікон','flurry p=leaf','u n5 m1.6'],
+ ['Великий Протяг','twist p=tornado','u m1.5 wp lk2']]},
+yakorya:{c:'#7a8ab0',tr:'rust',L:[
+ ['Важка Рука','giant p=fist pc=#6a76a0','m1.25 sb1'],
+ ['Якір-Кайдани','wrap k=links c=#9aa6c0','m.75 wk.3/2'],
+ ['Тягар Моря','press p=anchor','m.8 sl1'],
+ ['Дно Світу','drop p=anchor s=1.9','u big m2.8'],
+ ['Корабель-Камінь','isle by=rise p=wreck','u m1.4 ar3']]},
+syreny:{k:.9,c:'#9a8ae8',tr:'note',L:[
+ ['Зачарований Голос','dance p=note','m.6 tn.45/1'],
+ ['Тиша','hush c=#b8b0ff','m.8 mu2'],
+ ['Пісня Сну','lull k=clock p=note','m.7 sl2'],
+ ['Хор Глибин','waves p=note','u n3 m1.6 hs1'],
+ ['Безмовне Море','realm k=ocean p=whale','u m1.2 hs1 mu2']]},
+imly:{k:.85,c:'#7a8aa0',tr:'dark',L:[
+ ['Холодний Двійник','blink mv=slash p=wisp','n2 m1.25'],
+ ['Імла Правди','spray p=wisp wide=1 c=#c8d4e8','m.7 bl.35/2'],
+ ['Крок крізь Імлу','blink mv=stab dark=1 p=blot','m1.05 th'],
+ ['Дзеркало Міражу','trace p=mirror','u cp.8'],
+ ['Вічна Імла','realm k=dark p=hand','u m1.3 mu3']]},
+vyroku:{c:'#e8c23a',tr:'ink',L:[
+ ['Не бити','drop p=stamp s=1.35','m.7 wk.45/1'],
+ ['Не рухатись','cage k=iron c=#c8a84a','m.8 sn2'],
+ ['Не дихати','drain c=#cfe8ff','m.6 dt.35/3/Без повітря'],
+ ['Закон Моря','realm k=stop p=scroll','u m1.2 lk4/top'],
+ ['Останній Вирок','drop p=gavel s=1.8','u big m2.6 th ex.5']]},
+/* the five Crowns */
+tidvar:{k:.8,c:'#ff7aa8',tr:'bub',L:[
+ ['Рифовий Кулак','giant p=coralb','m1.2 sb1'],
+ ['Атол-Фортеця','dome k=wall p=coralb','m0 ar2 wl.35'],
+ ['Кораловий Ліс','sprout p=coralb','n3 m1.1'],
+ ['Живий Острів','isle by=sprout p=coralb','u m1.5 hl.08'],
+ ['Риф, що Ковтає Флот','tendrils p=coralb c=#ff7aa8','u big m2.4 wp'],
+ ['Коралове Серце Світу','realm k=bloom p=coralb','u m1.3 hl.12 ar2']]},
+selva:{k:.7,c:'#c9d3e0',tr:'shard',L:[
+ ['Срібний Батіг','whip k=liquid','m1.05 lk2'],
+ ['Дзеркальний Двійник','trace p=mirror','cp.7'],
+ ['Ртутний Туман','spray p=dropw wide=1 c=#c9d3e0 pc=#d3dcea','m.7 dt.3/4/Ртуть'],
+ ['Срібне Море','wave c=#c9d3e0','u m1.4 sl1'],
+ ['Срібна Буря','rain p=dropw s=.6 c=#dfe6f0 pc=#d3dcea','u n6 m1.8'],
+ ['Тисяча Дзеркал','flock p=mirror path=swirl','u m1.1 tn.5/2']]},
+kassian:{c:'#ffd23f',tr:'note',L:[
+ ['Громове Слово','waves clap p=horn','m1.1 hs1'],
+ ['Луна-Повернення','echo p=bell','cp.7'],
+ ['Хор Тисячі Дзвонів','flock p=bell path=cross','n4 m1.2 mu2'],
+ ['Гора, що Співає','isle by=rise p=bell','u m1.6 sb2'],
+ ['Луна Кінця Світу','drop p=bell s=2','u big m2.4'],
+ ['Тиша після Грому','hush c=#ffd23f','u m1.1 hs1 sl1']]},
+grim:{k:.7,c:'#5f7fff',tr:'star',L:[
+ ['Удар Якорем-Громом','drop p=anchor s=1.5','m1.3 sb1'],
+ ['Подих Бурі','breath c=#7a9aff','n3 m1.05 sl1'],
+ ['Шкура Шторму','dome k=wind p=orb','m0 wl.4 tn.25/2'],
+ ['Безсмертя','charge p=orb','m0 hl.1 rg3'],
+ ['Небо Без Кінця','isle by=storm p=orb','u m1.6 sn2'],
+ ['Вічний Шторм','storm p=orb','u n8 m1.7'],
+ ['Крило над Усіма Морями','volley p=featherd form=sky s=1.1 pc=#6a86d8','u n6 m1.6 mu2 bl.3/1']]},
+nok:{k:.9,c:'#5a4a9a',tr:'ink',L:[
+ ['Закреслення','cutline c=#1a1a22','m.8 lk3'],
+ ['Чорнильні Звірі','chase p=inkb s=.9','m.7 dt.35/3/Покусано'],
+ ['Рядок Долі','press p=scroll','m.3 bl.5/1'],
+ ['Останній Розділ','realm k=flat p=sheet','u m1.5 wp'],
+ ['Порожня Сторінка','fold p=sheet','u m1 wp lk2'],
+ ['Перепис Історії','rewind p=clock','u m.8 bk2']]},
+/* captains of the forts and others with a name */
+prokhor:{k:1.1,c:'#ffd86a',tr:'star',L:[['Гарпун Світла','lance p=harpoon s=1.25','m1.05 th'],['Мідна Хвиля','wave c=#e0a060','m1 wp'],['Тиск Глибини','depth p=whale','big m2.3 sl1']]},
+felitsia:{k:.85,c:'#6a9aea',tr:'drop',L:[['Дощ за Розкладом','rain p=dropw s=.6','n5 m1.1'],['Парасоля-Рапіра','lance p=umbrella s=1.2','m1.05 th'],['Холодна Злива','pour p=tub','m.9 sl1']]},
+oskar:{k:.85,c:'#8ad0f0',tr:'flake',L:[['Крижана Брила','drop p=iceblock s=1.3','m1.15 sb1'],['Моржевий Тиск','press p=iceblock','m.85 wk.3/2'],['Лавина з Вусів','volley p=snowball form=ground','u n6 m1.6']]},
+yaryna:{c:'#f0b83a',tr:'star',L:[['Поворот Ключа','toss p=key s=.9 back=1','m.85 lk2'],['Сім Обертів','volley p=key form=ring s=.6','n7 m1.25'],['Зачинено!','cage k=iron c=#c8a04a','m.8 hs1']]},
+avreliy:{c:'#ffd23f',tr:'crumb',L:[['Мито за Рух','toll p=coin','m.8 vp.6'],['Золотий Аркан','whip k=rope c=#ffcf3a','m.9 wk.25/1'],['Подвійний Рахунок','echo p=coin','cp.8']]},
+melania:{k:.8,c:'#b89ae8',tr:'star',L:[['Сліпучий Промінь','beam k=sun p=lantern','m.8 bl.35/2'],['Удар Сутінків','blink mv=slash dark=1 p=blot','m1.1 th'],['Останнє Світло','glint p=lantern','m1.1 lo.8']]},
+kremin:{c:'#ff8a4a',tr:'fire',L:[['Якірний Кулак','giant p=anchor','m1.25 sb1'],['Іскра з Кременю','toss p=torch s=.8','m.7 dt.3/3/Опік'],['Наказ Стояти','cage k=iron','m.7 sn2 wk.25/1']]},
+izolda:{k:.75,c:'#aab6d0',tr:'rust',L:[['Залізна Хвиля','volley p=anchor form=ground s=.7','n3 m1.15'],['Якірні Леза','toss p=anchor s=.9 back=1','m.8 dt.3/3/Рана'],['Криця проти Криці','dome k=iron p=anchor','m0 tn.4/1 ar1']]},
+severyn:{k:1.15,c:'#c89a6a',tr:'ink',L:[['Удар Молотка','anvil p=gavel','m1.2'],['Вирок Остаточний','drop p=gavel s=1.7','big m2.4 th'],['Без Оскарження','pin p=scroll','m.85 lk3']]},
+gordiy:{c:'#9aa6c0',tr:'rust',L:[['Ланцюг на Горлі','wrap k=links c=#aab2c8','m.75 dt.3/3/Зашморг'],['Пастка Капітана','charge p=cuffs','m0 tn.55/1'],['Залізний Аркан','whip k=chain p=cuffs','m1 lk2']]},
+brus:{k:1.45,c:'#b0bccc',tr:'rust',L:[['Панцирний Прес','press p=anvil','big m2.2 sb2'],['Закон Сталі','dome k=iron p=shieldp','m0 ar3'],['Кулак Дозору','giant p=fist pc=#c2cddc','m1.25']]},
+/* monsters */
+cat:{k:1.45,c:'#ff9a5a',tr:'crumb',fun:1,L:[['Лапа-Подушка','giant p=paw pc=#f0913a','m1.05 wk.3/1'],['Солодке «Завтра»','lull k=clock p=pillow','m.3 sl1 hl.06'],['Стрибок із Дивана','drop p=sofa s=1.4','big m2.1']]},
+jelly:{c:'#7ae0ff',tr:'bub',fun:1,L:[['Ще Одне Відео','volley p=phone form=line s=.6','n3 m1.05'],['Безкінечна Стрічка','wrap k=ribbon c=#7ae0ff','m.8 lk2'],['Дотик-Сповіщення','toss p=phone s=.7 back=1','m.7 dt.3/3/«Дзинь!»']]},
+vyr:{k:1.45,c:'#5ab4f0',tr:'drop',L:[['Хвіст Виру','whip k=water','m1.1'],['Голос Глибини','waves p=whale','m.8 wk.3/1'],['Коло без Дна','geyser','big m2.1']]},
+kraken:{k:1.35,c:'#c04a7a',tr:'ink',L:[['Обійми Безодні','tendrils c=#d8405f p=blot','n4 m1.15'],['Щупальце-Щогла','whip k=tentacle c=#d8405f s=1.4','big m2.2'],['Чорнильна Хмара','spray p=blot c=#2a2140 wide=1','m.6 bl.35/2']]},
+serpent:{c:'#4ac0b0',tr:'drop',L:[['Паща Хвилі','surf','m1.1 vp.4'],['Водяний Подих','breath c=#5ab4f0','m.9 sl1'],['Кільце Змія','wrap k=ribbon c=#3aa08a','m.75 dt.3/3/Стискає']]},
+b_son:{k:1.1,c:'#8a9ae8',tr:'dark',fun:1,L:[['Важкі Повіки','lull k=clock p=moon','m.75 bl.3/2'],['Ще П\'ять Хвилин','feed how=sit p=pillow','m0 sl1 hl.08'],['Холодна Подушка','toss p=pillow s=1.1','m1.15']]},
+b_sumniv:{k:1.3,c:'#8a92a8',tr:'dark',L:[['А Раптом Не Вийде','hypno k=compass p=compass','m.7 wk.35/2'],['Сірий Вирок','drop p=stamp s=1.4','m1.1 ex.5'],['Стіна Сумніву','dome k=wall p=ashrock','m0 wl.55']]},
+nihto:{k:1.15,c:'#9ab0d0',tr:'dark',L:[['Порожній Екіпаж','flock p=wisp path=cross','n4 m1.1'],['Абордаж Тіней','blink mv=over dark=1 p=blot','m1 th'],['Останній Дзвін','drop p=bell s=1.8','big m2.1']]},
+dark:{k:.9,c:'#8a4ae0',tr:'dark',L:[['Чорний Подвійник','blink mv=slash p=blot','n2 m1.2'],['Крок крізь Тінь','sink p=blot','m1 th'],['Червоний Погляд','hex c=#ff3a4a p=eye','m.7 wk.3/2'],['Твій Власний Удар','trace p=mirror','cp.8']]},
+/* guards of the forts, gates and of the Well */
+vdosch:{k:1.15,c:'#6a9aea',tr:'drop',L:[['Щит-Парасоля','dome k=ball p=umbrella','m0 wl.4'],['Мокрий Залп','volley p=dropw form=line s=.6','n3 m1.05'],['Сюрчок','waves p=horn','m.6 rg2']]},
+vkryga:{c:'#8ad0f0',tr:'flake',L:[['Сніжковий Залп','volley p=snowball form=hand s=.5','n4 m1.05'],['Слизька Палуба','pool p=flakeice c=#cfeeff','m.8 wk.3/1'],['Крижана Стіна','dome k=ice p=icicle','m0 wl.35 tn.25/1']]},
+vmyto:{c:'#ffd23f',tr:'crumb',L:[['Мито за Удар','toll p=coin','m.75 vp.6'],['Печатка «Затримано»','drop p=stamp s=1.3','m.85 lk2'],['Мішок із Піском','ram p=sack roll=1 s=1.2','m1.15 sb1']]},
+vnich:{c:'#8a7ad8',tr:'star',L:[['Ліхтар в Очі','glint p=lantern','m.7 bl.3/1'],['Кроки в Темряві','blink mv=stab dark=1 p=blot','m1.05 th'],['Нічний Обхід','hush','m.8 mu2']]},
+vankor:{k:1.45,c:'#7a8ab0',tr:'rust',L:[['Скинути Якір','drop p=anchor s=1.4','big m2.1'],['Ланцюг через Палубу','whip k=chain','m.95 lk2'],['Стати Стіною','dome k=wall p=barrel','m.45 ar2']]},
+vsud:{k:1.35,c:'#c89a6a',tr:'ink',L:[['Вирок Уголос','press p=scroll','m.8 hs1'],['Молоток Суду','anvil p=gavel','m1.15 ex.4'],['Мантія-Щит','dome k=orbit p=scroll','m0 wl.4']]},
+vbrama:{c:'#f0b83a',tr:'rust',L:[['Важкий Ключ','toss p=key s=1.1 back=1','m1 lk2'],['Ґрати Вниз!','cage k=iron','m.85 sn2'],['Плечем до Брами','ram p=barrel roll=1 s=1.3','m1.2 sb1']]},
+vkolo:{k:.9,c:'#5ab4f0',tr:'drop',L:[['Вир під Ногами','twist p=tornado c=#5ab4f0','m1 sl1'],['Цеп Колодязя','whip k=chain p=anchor','m1.1'],['Три Кола','volley p=shell form=ring s=.6','n3 m1.1']]},
+vmid:{c:'#e0a060',tr:'bub',L:[['Мідний Шолом','dome k=ball p=helm','m0 wl.45'],['Бульбашковий Залп','volley p=bubble form=line s=.6','n4 m1.1'],['Тиск','press p=helm','m.85 wk.3/2']]},
+/* the great wars */
+kovadlo1:{k:.8,c:'#ff8a4a',tr:'fire',L:[['Ковадло в Подарунок','anvil p=anvil','m1.2 sb1'],['Гарячий Метал','toss p=torch s=.9','m.75 dt.3/3/Опік'],['Два Молоти','volley p=gavel form=ring s=.8','n2 m1.2']]},
+siryi:{c:'#a8b0c0',tr:'dark',L:[['Мітка Мисливця','glint p=compass','m.6 mk.6'],['Сіть','wrap k=thread c=#cfd6e0','m.8 sn2'],['Постріл Здалеку','lance p=harpoon s=1.1','m1.1 th']]},
+viceadm:{k:.85,c:'#4f8ae0',tr:'fire',L:[['Наказ: «Вогонь!»','rain p=shot s=.55','n4 m1.2'],['Сталева Виправка','dome k=iron p=sabre','m0 ar2'],['Штиковий Ряд','lance p=lancei s=1.05','n3 m1.15']]},
+sailas:{k:1.2,c:'#a03a4a',tr:'rust',L:[['Живий Ланцюг','wrap k=links c=#a0888e','m.85 lk2'],['Колесо Ката','volley p=saw form=ring s=.6','n4 m1.2'],['Страта на Світанку','drop p=saw s=1.9','big m2.4 ex.5']]},
+koral1:{c:'#ff7aa8',tr:'bub',L:[['Кораловий Спис','lance p=spear s=1.15 pc=#ff7aa8','m1.05 th'],['Риф-Щит','dome k=wall p=coralb','m0 ar1 wl.3'],['Хвиля Коралу','sprout p=coralb','n3 m1.05']]},
+nahlyad:{k:1.1,c:'#c8904a',tr:'crumb',L:[['Батіг Наглядача','whip k=rope','m1 wk.25/1'],['«Працюй швидше!»','waves p=horn','m.6 rg3'],['Кайдани','wrap k=links c=#8a94ac','m.8 sn2']]},
+osteon:{k:1.45,c:'#e8dcc0',tr:'crumb',L:[['Кістяний Панцир','dome k=wall p=bone','m0 ar3'],['Кістяний Частокіл','sprout p=bone','n3 m1.1'],['Кара Генерала','drop p=ashrock s=1.8','big m2.2']]},
+murena:{k:1.1,c:'#5ad0a8',tr:'drop',L:[['Укус Мурени','whip k=tentacle c=#3aa884','m1.1 vp.5'],['Слизька Шкіра','dome k=orbit p=dropw c=#5ad0a8 pc=#7ae0bc','m0 dg1 mk.3'],['Електричний Вугор','bolt','m.9 sl1']]},
+vidma:{k:.8,c:'#c9d3e0',tr:'shard',L:[['Ртутна Кулька','toss p=dropw s=.9 c=#c9d3e0 pc=#d3dcea','m.75 dt.25/3/Ртуть'],['Срібне Люстерко','dome k=orbit p=mirror','m0 tn.45/1'],['Сталеві Краплі','rain p=dropw s=.55 c=#c9d3e0 pc=#c3cede','n5 m1.1']]},
+shtorm:{k:1.25,c:'#7a9aff',tr:'star',L:[['Бойовий Ріг','waves p=horn','m.6 rg4'],['Блискавка на Списі','lance p=spear s=1.2 c=#8ab8ff pc=#8ab8ff','m1.1 th'],['Грім із Ясного Неба','storm p=orb','big m2.2']]},
+dohovir:{k:.9,c:'#e8d8b0',tr:'crumb',L:[['Спільний Залп','rain p=shot s=.55','n5 m1.2'],['Білий Прапор… Жарт!','toss p=sheet s=1.1','m1 bl.25/1'],['Пункт Перший','press p=scroll','m.8 lk2']]},
+chornyi:{c:'#5a4a9a',tr:'ink',L:[['Помилка в Рядку','cutline c=#1a1a22','m.85 lk2'],['Залп Чорнил','volley p=blot form=line s=.6','n4 m1.1'],['Клякса в Око','toss p=blot s=.9','m.7 bl.35/1']]},
+tron:{c:'#8a7ae0',tr:'star',L:[['Присяга Забутого','dome k=fire p=flame','m0 wl.35 rg2'],['Спис Трону','lance p=spear s=1.3 c=#a89aff pc=#a89aff','m1.1 th'],['Тисяча Років Тиші','hush','m.85 hs1']]},
+tin:{c:'#6a5a9a',tr:'dark',L:[['Стерте Ім\'я','sink p=blot','m.9 mu2'],['Рука з Минулого','giant p=claw','m1.2 wk.3/1'],['Забуття','drain','m1 wp lk2'],['Останній Правитель','drop p=sabre s=2.2','u big m2.5 th']]},
+/* those without a name: three out of these */
+pirat:{c:'#ffb03a',tr:'crumb',gen:1,L:[
+ ['Пісок у Вічі','spray p=grain c=#e8c46a','m.7 bl.3/1'],
+ ['Подвійний Випад','blink p=sabre mv=slash','n2 m1.15'],
+ ['Кидок Бочки','ram p=barrel roll=1 s=1.3','m1.15 sb1'],
+ ['Широкий Замах','drop p=sabre s=2','big m2.4'],
+ ['Кухоль Рому','feed how=sip p=bowl','m0 hl.1'],
+ ['Гак за Комір','whip k=rope p=anchor hs=.4','m.9 lk2'],
+ ['Граната з Перцем','toss p=shot s=.7 tr=fire','m.8 dt.3/2/Пече'],
+ ['Штурмовий Ріг','waves p=horn','m.6 rg3'],
+ ['Мішок на Голову','drop p=sack s=1.4','m.85 wk.3/1']]},
+dozor:{c:'#4f8ae0',tr:'fire',gen:1,L:[
+ ['Залп за Командою','rain p=shot s=.55','n3 m1.15'],
+ ['Сюрчок','waves p=horn','m.6 rg3'],
+ ['Щит Уперед','dome k=iron p=shieldp pc=#6a94d8','m.5 wl.4'],
+ ['Кайдани','wrap k=links c=#8a94ac','m.8 sn2'],
+ ['Сигнальна Ракета','rocket p=rocket','m.9 bl.25/1'],
+ ['За Статутом','drop p=stamp s=1.3','m.95 lk2']]},
+/* a captain with the Mirage in a friendly fight */
+mirage:{k:.7,c:'#b99cff',tr:'dark',L:[
+ ['Туманний подвійник','blink mv=slash p=wisp','n2 m1.15'],
+ ['Вуаль порожнього моря','dome k=orbit p=wisp','m0 dg1 mk.3'],
+ ['Дзеркальна пастка','dome k=wall p=mirror','m0 tn.5/2'],
+ ['Зграя двійників','flock p=wisp path=cross','n5 m1.25']]}};
+/* who brings what */
+const FRUIT={'Плід Калюжі':'kaluzhi','Плід Світанку':'svitanku','Плід Шпильки':'shpylky','Плід Протягу':'protyahu','Плід Якоря':'yakorya','Плід Сирени':'syreny','Плід Імли':'imly','Плід Вироку':'vyroku','Плід Коралу':'tidvar','Плід Ртуті':'selva','Плід Відлуння':'kassian','Плід Бурекрила':'grim','Плід Чорнила':'nok'};
+const LOOKS={brovko:'kaluzhi',damir1:'svitanku',damir2:'svitanku',damir3:'svitanku',irma:'shpylky',shkval:'protyahu',shkval1:'protyahu',korvin:'yakorya',lira:'syreny',mor:'imly',valen:'vyroku'};
+/* ---- rules out of words ---- */
+function read(t){const r={};for(const w of String(t).split(' ')){const m=w.match(/^([a-z]+)(.*)$/);if(!m)continue;const a=m[2]===''?[1]:m[2].split('/').map(x=>isFinite(+x)&&x!==''?+x:x);r[m[1]]=a.length>1||/^(bl|wk|tn|dt)$/.test(m[1])?a:a[0]}if(r.lk&&!r.lk.length)r.lk=[r.lk];if(r.m==null&&r.cp==null)r.m=1;r.n=r.n||1;return r}
+// when the first blow of a scene falls, in thousandths of a second: a good moment to parry
+const AT={};for(const w of('pool 1500|toss 833|pour 1200|geyser 1300|wave 933|beam 1133|lance 800|swell 1433|isle 2700|volley 1033|flock 1633|puffs 1333|breath 867|door 1400|flurry 367|twist 1800|giant 900|wrap 900|press 1467|drop 1033|dance 1600|hush 2033|lull 1967|waves 733|realm 2500|blink 1033|spray 1100|trace 1700|cage 767|drain 1667|sprout 933|tendrils 833|whip 867|rain 667|echo 867|storm 1033|cutline 1367|chase 1900|fold 967|rewind 1767|depth 1833|toll 500|glint 800|anvil 967|pin 767|surf 433|hypno 1633|sink 2267|hex 867|ram 1500|bolt 733|rocket 1000|fit 700|gaze 1933|pet 1367|lob 733|burst 1667|tease 467|sneak 1867|fingers 967|blow 1467|skate 900|box 1533|chairs 1767|send 2167|horns 900|flower 800|dive 1100|wish 2200|grab 1333|swing 1000|feed 767|touch 900|pull 1267|cannon 1433|plant 1300|circle 1367|burrow 1367|swoop 1233|lift 1933|blast 833|shatter 800|kaleid 567|yank 1333|rail 767|stick 1067|arcs 1000|zip 867|phase 733|charge 1400|drums 667|steal 567|eclipse 1500|ribbon 833|rainbow 567|stairs 1467|callstar 1233|fly 1333|breach 1067|volley:sky 1267|flock:ring 767|isle:grow 2233|blink:stab 1233|realm:dark 2867|realm:stop 4167|isle:sprout 2233|realm:bloom 2867|flock:cross 1567|isle:storm 2500|realm:flat 2867|volley:ring 1233|blink:over 1200|volley:hand 767|isle:slide 2333|flock:gulls 1567|flock:roll 1500|realm:feast 2800|isle:grass 2533|realm:laugh 2433|cage:ball 1900|isle:drop 2400|realm:party 2733|isle:roll 2467|isle:gust 2567|realm:breath 2133|isle:fold 2400|flock:spiral 1733|isle:bloom 2767|flock:up 533|flock:fall 1400|realm:cap 2800|isle:night 2967|realm:night 2133|isle:lava 2233|realm:fire 2667|cage:ice 933|isle:freeze 2233|realm:ice 2333|realm:pane 2100|isle:pull 2633|realm:poles 2067|isle:twist 2867|realm:twist 2200|isle:pour 2633|realm:storm 2300|isle:ink 2567|realm:light 2167|realm:orbit 2200|isle:breach 2867|beam k=sun p=sun 1800|lance p=lancei s=1.05 933|swell p=sun 1567|volley p=coin form=sky s=.55 1167|volley p=slipper form=sky s=.6 1067|blink mv=slash dark=1 p=blot 1233|blink p=feather mv=stab 1033|tendrils p=coralb c=#ff7aa8 1267|flock p=mirror path=swirl 2567|flock p=leaf path=swirl 1733|flock p=popper path=cross 1433|flock p=pan,boot,clock,spoon,gear path=cross 1433|storm p=orb 1400|volley p=snowball form=ground 1233|volley p=popper form=ground s=.6 1167|anvil p=anvil 833|blink mv=over dark=1 p=blot 1400|ram p=boat s=1.5 wave=1 1000|ram p=flame s=1.6 fire=1 1033|ram p=tornado s=1.8 spin=1 833|isle p=bubble by=drop 2700|dive p=seed 1400|dive p=spring 1333|dive p=owl 1267|beam c=#b8f06a p=toad 1400|beam c=#e8edff p=moon 1567|beam c=#ffe08a p=sun 1800|beam c=#8af0c8 p=ribbon wide=1 867').split('|')){const i=w.lastIndexOf(' ');AT[w.slice(0,i)]=+w.slice(i+1)}
+const at=mv=>{const w=String(mv.sc).split(' '),f=(mv.sc.match(/ (?:form|k|path|by|mv|how)=(\S+)/)||[])[1];return AT[mv.sc]||AT[w[0]+':'+f]||AT[w[0]]||1000};
+// how much of a usual blow a wound costs every turn
+const DRIP=.62;
+// k: the whole set is a little stronger or weaker, so that no foe is twice as hard as the next one
+const cache={},made=k=>cache[k]||(cache[k]=S[k].L.map(([n,sc,t],i)=>{const r=read(t);if(S[k].k&&r.m>0)r.m=round(r.m*(r.big?min(1.1,S[k].k):S[k].k)*100)/100;return{n,sc,r,i}}));
+const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const bare=s=>String(s).replace(/^(Пробудження|Ультимативна): /,'').replace(/^«([^«»]*)»$/,'$1');
+/* the power of another player's fruit as a foe would use it */
+function conv(R){const o={n:1},q=R.lot?R.lot[0][0]:R.cyc?R.cyc[0][0]:R.wish?R.wish[1]||R.wish[0]:{},h=R.h||q.h||R.late&&R.late.h,lim=(v,a,b)=>max(a,min(b,v));
+ if(h){o.n=min(8,h[0]);o.m=round(lim(.55+h[0]*(h[1]+h[2])/2/50,.65,1.5)*100)/100}else o.m=0;const T=(L,n)=>[lim(L[0],.15,.4),min(n,L[1]>50?3:L[1])];
+ if(R.wk)o.wk=T(R.wk,2);if(R.bl)o.bl=T(R.bl,2);if(R.gag)o.wk=[.4,1];if(R.st||R.nap||R.slo)o.sl=1;if(R.own||R.th||R.trap)o.tn=[.35,2];if(R.dot||R.sap||R.pet)o.dt=[.25,3,R.dot&&R.dot[2]||R.pet&&R.pet.n||'Втрата сил'];
+ if(R.hl||R.rg||R.rw)o.hl=.08;if(R.wd||R.sh)o.wl=.4;if(R.dg)o.dg=1;if(R.pw||R.cr||R.mk||R.fr)o.mk=.4;if(R.rep){delete o.m;o.cp=.8}if(R.all||R.cdr)o.rg=2;if(!o.m&&!o.cp&&Object.keys(o).length<3)o.m=.9;return o}
+/* the moves of this foe */
+function list(en,lk){if(en.dummy)return null;
+ if(en.mate){const id=en.mate.fid,F=id&&FRU.F[id],n=max(2,min(8,en.mate.fn||4));if(F&&F.kit)return{key:'mate',c:F.kit.rs.c,tr:F.kit.tr,L:F.kit.p.slice(0,n).map((p,i)=>({n:bare(p[0]),sc:p[5],r:conv(p[4]),i}))};if(id==='mirage')return{key:'mirage',c:S.mirage.c,tr:S.mirage.tr,L:made('mirage')}}
+ const id=lk&&lk.id,k=en.war||en.siege?0:en.fruit&&FRUIT[en.fruit.name],key=k||LOOKS[id]||(S[id]&&!S[id].gen?id:null)||(id==='dozor'||/Патрул|Дозор|Варт|Щит|Командор/.test(en.name+' '+(en.title||''))?'dozor':'pirat'),Q=S[key];let L=made(key);
+ if(Q.gen){const h=hash(en.name),m=L.length,a=h%m,b=(a+1+(h>>>4)%(m-1))%m;let c=(h>>>9)%m;while(c===a||c===b)c=(c+1)%m;L=[a,b,c].map(i=>L[i])}
+ return{key,c:Q.c,tr:Q.tr,fun:Q.fun,L}}
+/* ---- the fight ---- */
+const say=(st,w,t,c)=>st.v&&st.v.note&&st.v.note(w,t,c),avgOf=st=>(st.dmin+st.dmax)/2+st.rage;
+function start(st){const Q=list(st.en,st.lk);st.hx={bl:null,wk:null,dt:[],hs:0,sn:0,sum:0,n:0};st.fo=Q?{...Q,nxt:null,last:-1,cd:{},us:0,big:null,wall:null,thorn:null,dg:0,mk:0,rg:0,mute:0,avg:0,an:0,hist:[st.ehp],idle:0,off:0}:null;if(st.fo)plan(st);sync(st)}
+// is there anything to sweep away
+// his own last blow comes back to the captain: as strong as it was among the others of this fight
+const echo=(st,r)=>r.cp*min(2,max(.6,.45+(st.hx.sum||0)/max(1,st.fo.avg||st.emax*.11)));
+const guarded=st=>(st.shield||0)>0||!!st.veil||!!st.mirror||!!st.dbl||!!st.clone||!!st.dodge||!!(st.k&&(st.k.wd>0||st.k.dg>0||st.k.trap));
+// what he is going to do next
+function plan(st){const F=st.fo;if(!F)return;if(F.big){F.nxt=F.big.mv;return}const hp=st.ehp/st.emax,T=st.turnN,me=st.php/st.pmax;let sum=0;
+ const W=F.L.map((m,i)=>{const r=m.r;let w=1;if(i===F.last||F.cd[i]>T)return 0;if(r.u){if(T<2||hp>(F.us?.4:.65))return 0;w=2.4}if(r.big){if(T<1)return 0;w*=1.15}
+  if(!(r.m>0)&&!r.cp&&F.idle)return 0;if(r.wp)w*=guarded(st)?2.2:.55;if(r.hl)w*=hp>.85?0:hp<.45?2:.9;if(r.tn||r.wl)w*=F.thorn||F.wall?0:.9;if(!(r.m>0)&&!r.cp)w*=F.L.length<4?.65:.85;if(r.ex)w*=me<.45?2:.8;if(r.lo)w*=hp<.5?2:.8;
+  if(r.cp)w*=st.hx.sum>(F.avg||st.emax*.11)*.8?1.5:.3;if(r.hs&&!(st.fu>0))w*=.35;if(r.lk&&!ready(st).length)w=0;if(r.sl&&!(st.fu>0))w*=.4;if(r.mu&&F.mute)w=0;if(r.bl&&st.hx.bl)w*=.2;if(r.wk&&st.hx.wk)w*=.3;if(r.dt&&st.hx.dt.length>1)w*=.2;if(r.bk&&!(max(...F.hist.slice(-3))>st.ehp*1.15))w=0;if(r.ar&&st.armor>1)w=0;if(r.th&&(st.shield||0)>0)w*=1.7;sum+=w;return w});
+ if(F.last>=0)sum+=W.pl=.32*sum;let q=rand()*sum;for(let i=0;i<W.length;i++){q-=W[i];if(q<0&&W[i]>0){F.nxt=F.L[i];return}}F.nxt=null}
+const ready=st=>H.powers(st).filter(id=>!(st.cd[id]>0));
+// he loses his hold: the great blow falls apart
+const need=st=>{const F=st.fo,a=F.an?F.avg*1.3:st.emax*.11;return max(1,round(max(st.emax*.05,min(st.emax*.17,a))))};
+function crack(st){const F=st.fo;if(!F||!F.big)return false;F.big=null;F.off=1;F.nxt=null;return true}
+// his turn begins. gives {off} the lost turn, {wind} a wind-up, {mv,m} the move and its strength, or a plain blow
+function take(st){const F=st.fo;if(!F)return{m:1};const gag=st.k&&st.k.gag>0;let mv=gag?null:F.nxt;
+ if(F.off){F.off=0;return{off:1}}
+ if(F.big){mv=F.big.mv;F.big=null}
+ else if(mv&&mv.r.big){F.big={mv,need:need(st)};return{wind:1,mv}}
+ if(!mv){F.last=-1;F.idle=0;const m=1+F.mk;F.mk=0;return{m,plain:1}}
+ F.last=mv.i==null?F.L.indexOf(mv):F.L.indexOf(mv);if(mv.r.u){F.us++;F.cd[F.last]=st.turnN+6}else if(mv.r.big)F.cd[F.last]=st.turnN+4;const r=mv.r;let m=r.m||0;
+ if(r.cp)m=echo(st,r)
+ if(m>0){if(r.ex)m*=1+r.ex*(1-max(0,st.php)/st.pmax);if(r.lo)m*=1+r.lo*(1-st.ehp/st.emax);m*=1+F.mk;F.mk=0}
+ F.idle=m>0?0:1;return{mv,m,n:r.n}}
+// shields and illusions are swept away before the blow
+function sweep(st,mv){if(!mv||!mv.r.wp||!guarded(st))return false;st.shield=0;st.clone=0;st.dodge=0;if(st.dbl){st.dbl=null;st.v.dblGone&&st.v.dblGone()}st.mirror=0;const v=st.veil;st.veil=0;if(st.k&&H.wipe)H.wipe(st);return v?2:1}
+/* what he does lasts */
+function land(st,mv,out){const F=st.fo,X=st.hx;if(!F||!mv)return'';const r=mv.r,hurt=!!out&&(out.t==='hit'||out.t==='trap'&&out.v>0),W=[];
+ if(hurt||!(r.m>0)&&!r.cp){
+  if(r.bl){X.bl={k:r.bl[0],n:r.bl[1]};W.push('Засліплено: частина твоїх ударів піде повз.')}
+  if(r.wk){X.wk={k:r.wk[0],n:r.wk[1]};W.push('Твої удари слабшають.')}
+  if(r.dt){const o=X.dt.find(q=>q.t===r.dt[2]);if(o)o.n=r.dt[1];else X.dt.push({v:r.dt[0],n:r.dt[1],t:r.dt[2]||'Рана',k:F.tr});W.push('«'+(r.dt[2]||'Рана')+'»: ще кілька ходів втрачаєш здоров\'я.')}
+  if(r.lk){const L=ready(st);if(L.length){const id=r.lk[1]==='top'?L[L.length-1]:L[floor(rand()*L.length)];st.cd[id]=r.lk[0]+1;W.push('«'+H.name(st,id)+'» закрито на '+turns(r.lk[0])+'.');say(st,'hero','Закрито!',F.c)}}
+  if(r.sl){let k=0;for(const id in st.cd)if(st.cd[id]>0&&st.cd[id]<50){st.cd[id]+=r.sl;k++}if(!k){const L=ready(st);if(L.length)st.cd[L[floor(rand()*L.length)]]=r.sl+1}W.push('Плід відпочиває довше.')}
+  if(r.hs){X.hs=max(X.hs,r.hs+1);W.push('Плід замовк. Допоможуть зброя й воля.')}
+  if(r.sn){X.sn=max(X.sn,r.sn+1);W.push('Ноги скуто: ухилитися не вийде.')}}
+ if(r.vp&&hurt&&out.v>0){const h=min(st.emax-st.ehp,round(out.v*r.vp*st.emax/st.pmax));if(h>0){st.ehp+=h;st.v.heal2&&st.v.heal2(h)}W.push('Він забирає твою силу собі.')}
+ if(r.hl){const h=min(st.emax-st.ehp,round(st.emax*r.hl));if(h>0){st.ehp+=h;st.v.heal2&&st.v.heal2(h)}W.push('Його рани гояться.')}
+ if(r.bk){const L=F.hist,o=L[max(0,L.length-1-r.bk)]||0,h=min(round(st.emax*.3),o-st.ehp);if(h>0){st.ehp+=h;st.v.heal2&&st.v.heal2(h)}W.push('Він повертається туди, де ще був цілий.')}
+ if(r.wl){F.wall={k:r.wl};W.push('Наступний твій удар буде слабшим.')}
+ if(r.ar){st.armor=max(st.armor,r.ar);W.push('Його вкриває панцир.')}
+ if(r.rg){st.rage+=max(1,round(avgOf(st)*.045*r.rg));W.push('Він лютішає.')}
+ if(r.tn){F.thorn={k:r.tn[0],n:r.tn[1]+1};W.push('Обережно: частина твоєї шкоди повернеться до тебе.')}
+ if(r.dg)F.dg=1;if(r.mk){F.mk=r.mk;W.push('Його наступний удар буде сильнішим.')}
+ if(r.mu){F.mute=max(0,r.mu+1-(H.sense()?1:0));if(F.mute)W.push('Тепер не видно, що він задумав.')}
+ sync(st);return W[0]||''}
+/* ---- the blows of the captain ---- */
+// a new deed of the captain begins
+function turn(st){const F=st.fo,X=st.hx;if(!X)return;X.slip=!!(F&&F.dg&&rand()<.5);if(F)F.dg=0;X.act=1}
+// one blow: gives {miss} or how much of it is left. strong will goes its own way
+function blow(st,will){const F=st.fo,X=st.hx;if(!X||!X.act||will===true)return{m:1};if(X.slip)return{miss:1,t:'Вислизає!'};if(X.bl&&rand()<X.bl.k)return{miss:1,t:'Наосліп!',blind:1};let m=1;if(X.wk)m*=1-X.wk.k;if(F&&F.wall)m*=1-F.wall.k;return{m}}
+// after the deed: what the captain gets back from the thorns
+function acted(st,sum){const F=st.fo,X=st.hx,o={};if(!X)return o;X.sum=sum;X.slip=false;X.act=0;if(!F)return o;if(sum>0){F.avg=(F.avg*F.an+sum)/(F.an+1);F.an++}if(F.wall&&sum>0)F.wall=null;
+ if(F.thorn&&sum>0){const v=round(min(sum*F.thorn.k,avgOf(st)*.7,st.pmax*.12));if(v>0){st.php=max(st.php>0?1:0,st.php-v);o.thorn=v}}
+ sync(st);return o}
+// every harm he takes while the great blow hangs over the captain; is it enough to break it? gives the broken move, the page shows how it falls
+function hurt(st,v){const F=st.fo;if(F&&F.big)F.big.got=(F.big.got||0)+v}
+function broke(st){const F=st.fo;if(!F||!F.big||!(st.ehp>0)||!(st.stun>0||(F.big.got||0)>=F.big.need))return null;const mv=F.big.mv;crack(st);if(st.stun>0)F.off=0;return mv}
+/* ---- the end of a round ---- */
+function round_(st){const F=st.fo,X=st.hx,o=[];if(!X)return o;for(const q of X.dt){o.push({v:max(1,round(q.v*DRIP*(st.dmin+st.dmax)/2)),t:q.t});q.n--}X.dt=X.dt.filter(q=>q.n>0);for(const k of['bl','wk'])if(X[k]&&--X[k].n<=0)X[k]=null;if(X.hs>0)X.hs--;if(X.sn>0)X.sn--;
+ if(F){if(F.thorn&&--F.thorn.n<=0)F.thorn=null;if(F.mute>0)F.mute--;F.hist.push(st.ehp);if(F.hist.length>6)F.hist.shift();if(!F.big)plan(st)}
+ sync(st);return o}
+/* ---- words ---- */
+const forms=(n,a,b,c)=>{const d=n%10,h=n%100;return n+'\u00a0'+(d===1&&h!==11?a:d>1&&d<5&&(h<12||h>14)?b:c)},turns=n=>forms(n,'хід','ходи','ходів'),pct=v=>round(v*100)+'%';
+// the rule in small pieces, for the pages: [text, colour]
+function rule(r){const L=[],p=(t,c)=>L.push([t,c]);if(r.big)p('спершу замах: його можна зірвати','g');
+ if(r.n>1)p(forms(r.n,'удар','удари','ударів')+' поспіль','r');else if(r.m>0)p(r.m<.8?'легкий удар':r.m<1.15?'удар':r.m<1.6?'сильний удар':'нищівний удар','r');
+ if(r.cp)p('повертає твій останній удар','v');if(r.th)p('проходить крізь щити','r');if(r.sb)p('ламає ще '+forms(r.sb,'щит','щити','щитів'),'r');if(r.ex)p('сильніше б\'є пораненого','r');if(r.lo)p('що ближче до поразки, то сильніше','r');if(r.vp)p('лікується твоєю кров\'ю'.replace('твоєю кров\'ю','завданою шкодою'),'r');if(r.wp)p('змітає щити й омани','v');
+ if(r.bl)p(pct(r.bl[0])+' твоїх ударів повз, '+turns(r.bl[1]),'b');if(r.wk)p('твої удари слабші на '+pct(r.wk[0])+', '+turns(r.wk[1]),'b');if(r.dt)p('«'+(r.dt[2]||'Рана')+'»: втрачаєш здоров\'я ще '+turns(r.dt[1]),'r');if(r.lk)p('закриває '+(r.lk[1]==='top'?'найсильнішу ':'')+'здібність на '+turns(r.lk[0]),'v');if(r.sl)p('здібності відпочивають довше на '+turns(r.sl),'v');if(r.hs)p('плід мовчить '+turns(r.hs),'v');if(r.sn)p('не ухилитися '+turns(r.sn),'v');
+ if(r.hl)p('лікується на '+pct(r.hl),'y');if(r.bk)p('повертає собі давнє здоров\'я','y');if(r.wl)p('послаблює твій наступний удар на '+pct(r.wl),'b');if(r.ar)p('панцир +'+r.ar,'b');if(r.tn)p('повертає '+pct(r.tn[0])+' твоєї шкоди, '+turns(r.tn[1]),'b');if(r.dg)p('може вислизнути','b');if(r.rg)p('стає лютішим','g');if(r.mk)p('наступний удар сильніший на '+pct(r.mk),'g');if(r.mu)p('ховає намір на '+turns(r.mu),'v');if(r.sf)p('може посковзнутися сам','y');return L}
+// short pieces for the card of the intent
+function brief(st,r,m){const L=[],p=(t,c)=>L.push([t,c]),F=st.fo,v=max(1,round(avgOf(st)*m*H.soft(st)));if(m>0)p(r.n>1?forms(r.n,'удар','удари','ударів')+' по\u00a0≈'+max(1,round(v/r.n)):'шкода\u00a0≈'+v,'r');
+ if(r.th)p('крізь щити','r');if(r.sb)p('ламає щити','r');if(r.cp)p('поверне твій удар','v');if(r.wp)p('змете щити','v');if(r.vp)p('забере силу собі','r');if(r.bl)p('засліпить','b');if(r.wk)p('ослабить','b');if(r.dt)p(String(r.dt[2]||'Рана').toLowerCase().replace(/[«»!]/g,''),'r');if(r.lk)p('закриє здібність','v');if(r.sl)p('втомить плід','v');if(r.hs)p('приглушить плід','v');if(r.sn)p('скує ноги','v');
+ if(r.hl||r.bk)p('загоїть рани','y');if(r.wl)p('закриється','b');if(r.ar)p('панцир +'+r.ar,'b');if(r.tn)p('уколе у відповідь','b');if(r.dg)p('вислизне','b');if(r.rg)p('розлютиться','g');if(r.mk)p('набере сили','g');if(r.mu)p('сховає намір','v');if(r.sf)p('може посковзнутися','y');return L}
+const upper=s=>s.charAt(0).toUpperCase()+s.slice(1);
+// what the captain can do about it
+const advice=(st,r)=>r.big?'Після замаху матимеш хід, щоб його зірвати.':!(r.m>0)&&!r.cp?'Удару цього ходу не буде: сміливо бий.':r.cp?'Що сильніше б\'єш зараз, то дужче повернеться.':r.th?'Щити не врятують: лови мить у кільці.':r.wp?'Щити краще прибережи на потім.':r.sb?'Одного щита замало, краще лови мить у кільці.':r.n>1?'Щит спинить лише один удар із '+r.n+'.':r.dt||r.bl||r.wk||r.lk||r.sl||r.hs||r.sn?'Спіймаєш мить у кільці, і лихих наслідків не буде.':'Щит зупинить його повністю.';
+const icon=r=>r.big?'warn':r.cp?'mirror':!(r.m>0)?r.hl?'heart':r.tn?'fang':r.dg?'smoke':'b_guard':r.n>2?'spark':r.bl?'eyeI':r.dt?'tooth':r.lk||r.sn?'lock':r.hs||r.mu?'dumb':r.sl?'dnI':r.wk?'dnI':r.wp?'cloudI':r.hl||r.vp?'heart':r.rg||r.mk?'flame':r.th?'hook':'swords';
+// the card itself: what the foe is about to do
+function intent(st){const F=st.fo;if(!F||st.over)return null;const o={c:F.c,ic:'swords',n:'',L:[],big:0},k=st.k,can=!(st.en.mate&&st.imm>0),off=s=>({...o,off:1,ic:'star',n:'Пропустить хід',s});
+ if(st.stun>0&&can&&!F.big)return off('Він оглушений.');if(F.off)return off('Замах зірвано, він утратив рівновагу.');
+ if(k&&can&&!F.big&&k.asleep&&k.nap>0)return{...off('Він спить. Якщо не розбудиш ударом, хід мине без бійки.'),ic:'moonI',n:'Спить'};if(k&&can&&!F.big&&k.slo>0&&!k.sk)return off('Він ледве рухається і цього разу не встигне.');
+ if(st.k&&st.k.gag>0)return{...o,n:'Звичайний удар',L:brief(st,{n:1},1),s:'Без зброї він може лише бити навмання.'};
+ const mv=F.nxt;if(F.big){const r=mv.r,m=r.m*(1+(r.ex||0)*(1-st.php/st.pmax)),q=max(1,F.big.need-(F.big.got||0));return{...o,big:1,ic:'warn',n:mv.n,L:brief(st,r,m),need:q,s:'Зараз ударить! Завдай ще '+q+' шкоди або оглуши його, і замах зірветься.'}}
+ if(F.mute>0)return{...o,ic:'dumb',n:'???',s:'Він приховує свій намір.',hid:1};
+ if(!mv)return{...o,n:'Звичайний удар',L:brief(st,{n:1},1+F.mk),s:'Без хитрощів: просто вдарить.'};
+ const r=mv.r,m=r.cp?echo(st,r):(r.m||0)*(1+(r.ex||0)*(1-st.php/st.pmax))*(1+(r.lo||0)*(1-st.ehp/st.emax))*(1+F.mk);
+ return{...o,ic:icon(r),n:mv.n,L:r.big?[['спершу замахнеться','g'],...brief(st,{...r,n:1},m)]:brief(st,r,m),s:upper(rule(r).map(q=>q[0]).join('; '))+'. '+advice(st,r)}}
+// chips of what lasts: [text, colour class, number, is it on the foe]
+function chips(st){const F=st.fo,X=st.hx,L=[];if(!X)return L;if(X.bl)L.push(['Засліплення','k',pct(X.bl.k)]);if(X.wk)L.push(['Слабкість','b','−'+pct(X.wk.k)]);for(const q of X.dt)L.push([q.t.replace(/[«»!]/g,''),'r',q.n]);if(X.hs>0)L.push(['Плід мовчить','v',X.hs]);if(X.sn>0)L.push(['Скуті ноги','v',X.sn]);
+ if(F){if(F.wall)L.push(['Захист','b','−'+pct(F.wall.k),1]);if(F.thorn)L.push(['Колючий','b',F.thorn.n,1]);if(F.dg)L.push(['Слизький','k',null,1]);if(F.mk)L.push(['Набрав сили','g','+'+pct(F.mk),1])}return L}
+/* ---- the picture follows what lasts ---- */
+const thing=sc=>{const m=String(sc||'').match(/(?:^| )p=(\S+)/);return m?m[1].split(',')[0]:null};
+function look(st){const F=st.fo,X=st.hx;if(!X)return null;const w=F&&F.last>=0?F.L[F.last]:null,mine=k=>{for(const m of F.L)if(m.r[k])return thing(m.sc);return null};
+ return{c:F?F.c:'#ffffff',big:F&&F.big?{p:thing(F.big.mv.sc)||BIGT[F.big.mv.sc.split(' ')[0]]||'meteor',s:BIGS[thing(F.big.mv.sc)]||1.05,c:(String(F.big.mv.sc).match(/ c=(\S+)/)||[])[1]}:null,thorn:F&&F.thorn&&mine('tn')?[mine('tn'),.34]:null,wall:F&&F.wall&&!F.thorn&&mine('wl')?[mine('wl'),.5]:null,mute:F&&F.mute>0,mk:F&&F.mk>0,bl:!!X.bl,wk:!!X.wk,dt:X.dt.length?X.dt.map(q=>q.k):null,hs:X.hs>0,sn:X.sn>0}}
+const BIGT={geyser:'dropw',whip:'wreck',storm:'orb',depth:'whale'},BIGS={sofa:1,whale:.9,bell:1.1,anchor:1.15,gavel:1.1,sabre:1.1,saw:1,spear:1.15,anvil:1};
+const sync=st=>{if(st.v&&st.v.omen&&(!H||H.now()===st))try{st.v.omen(look(st))}catch(e){}};
+/* ---- for the pages ---- */
+const setOf=(fruit,id)=>FRUIT[fruit]||LOOKS[id]||(S[id]?id:null);
+// the rule of a power by the name of the fruit and of the power
+function find(fruit,name,id){const k=setOf(fruit,id);if(!k)return null;const n=bare(name);return made(k).find(m=>m.n===n)||null}
+return{init:h=>{H=h},list,start,plan,take,sweep,land,turn,blow,acted,hurt,broke,at,round:round_,intent,chips,look,sync,rule,brief,find,read,conv,turns,S,FRUIT,LOOKS,made,need}})();
