@@ -850,6 +850,43 @@ async function broke(S,o){need();const A=S.foe,B=S.hero,e=S.keepers&&S.keepers.g
   await A.play(A.beast?'hit':'hitH',{sp:1.1});A.play('shrug',{sp:1});await S.wait(260);await D.end()}finally{if(e&&e.g.stay){e.g.stay=0;S.things.drop(e.g)}D.clean()}}
 // a move without a blow, or a fight without its scene: the name, the light, a gesture
 async function gest(S,o){need();const A=S.foe;if(!A||A.gone)return;S.title(o.name||'',{x:S.w<560?.5:.66,y:S.w<560?.20:.17,s:S.w<560?26:36,life:1.35,c2:lit(o.c,.6),big:1});A.aura(o.c,1,160);S.shock(A.feet(),o.c,2.4,.6);S.sd('power');await A.play(A.beast?'roar':'castu',{sp:1.2});A.aura(null,0,300)}
+/* ===== the captain's own fruit: the foe believes, and what was an illusion is real ===== */
+const MIRC='#b48cff',MIRL='#efe4ff';
+// the lights that led him astray go right into his eyes
+async function believe(S,o={}){need();const A=S.hero,B=S.foe;if(!A||!B||A.gone||B.gone)return;const D=Dir(S,A,B,{c:MIRC}),{V3,rnd,mob}=D,vis=A.alpha;
+ S.title('ПОВІРИВ!',{x:.5,y:mob?.23:.18,s:S.w<560?42:68,life:1.2,c:'#ffffff',c2:MIRC,o:'#1c0a3a',big:1});
+ if(S.reduce){await S.wait(520);return}
+ const E=[];if(S.keepers)for(const[k,e]of[...S.keepers])if(k[0]==='s'&&e.g.n==='wisp'){S.keepers.delete(k);e.g.step=null;e.g.stay=0;E.push(e.g)}
+ for(let i=E.length;i<3;i++){const h=B.at('head'),a=i*TAU/3;E.push(D.mk(.32,{p:'wisp',c:MIRC,raw:1,at:V3(h.x+cos(a)*.6,h.y+.15,h.z+sin(a)*.4)}))}
+ D.dimTo(.5,'#1c0c48',140);S.shot.zoom=.88;A.play('castu',{sp:1.5});A.aura(MIRC,1.1,120);S.sd('mist');
+ await Promise.all(E.map((g,i)=>S.wait(i*80).then(()=>D.fly(g,g.position.clone(),()=>{const h=B.at('head');h.z+=.10;return h},230,{h:.34,w:i%2?.5:-.35,s1:.08,ez:'i',tr:'star'})).then(()=>{const h=B.at('head');D.halo(h,.6,i%2?'#ffffff':MIRL,.32);S.sparkle(h,MIRC,7,.22);D.drop(g)})));
+ S.sd('perfect');S.shock(B.feet(),MIRC,2.6,.6);S.shot.zoom=.8;B.play('shrug',{sp:1.6});
+ // his eyes are full of it
+ for(let i=0;i<12;i++)S.wait(i*60).then(()=>{if(B.gone||B.dead)return;const h=B.at('head');for(const s of[-1,1])S.sprite(1,{x:h.x+B.dir*.10+s*.05,y:h.y+.05,z:h.z+.12,vy:.5,s0:.13,s1:.04,i:6,r:rnd(6),c:i%2?'#ffffff':MIRC,a:1,life:.32,fi:.02})});
+ if(!B.beast&&o.q)S.say(B,o.q,{c2:MIRL,life:1.5});
+ await S.wait(520);S.dimTo(0,240);A.aura(null,0,240);S.shot.zoom=1;D.clean();if(vis<.9)S.show(A,vis);A.per.stop();A.per.blend(160)}
+// somebody who should not be there strikes the foe: g comes out of the mist at x and is gone again
+async function nobody(D,x,dir,mv,word,q={}){const{S,A,B,V3}=D;S.sd('mist');S.mist(V3(x,1.0,.1),12,.5);S.shot.zoom=.88;const g=S.twin(A,{x,z:.08,a:0,same:1});g.g.rotation.y=dir*PI/2;S.shock(V3(x,0,.08),MIRC,1.7,.5);await S.fade(g,.94,150,1);S.streak(V3(x-dir*1.4,1.1,.1),V3(x,1.1,.1),MIRC,.4);
+ await S.strike(g,B,{mv,run:0,d:dir,s:1.55,trail:['#ffffff',MIRC],fn:()=>D.hit({dir,push:.26,stop:90,c:MIRL,c2:MIRC,...q})});D.word(()=>B.top(.62),word,{s:S.w<560?24:38,life:1.1,c2:MIRC,o:'#1c0a3a'});
+ await S.wait(260);S.mist(g.at('chest'),9,.4);await S.fade(g,0,200);S.drop(g);S.shot.zoom=1}
+const TRUTH={
+// the double is not made of mist any more
+async clone(D){const{S,V3,rnd}=D,g=S.dbl;if(!g||g.gone||!S.actors.includes(g))return;const t0=g.tone,set=g.set.bind(g);S.sd('power');S.shot.zoom=.84;
+ for(let i=0;i<14;i++)S.wait(i*30).then(()=>S.sprite(1,{x:g.x+rnd(-.4,.4),y:rnd(0,.5),z:g.z+rnd(-.3,.3),vy:rnd(1.6,3.4),s0:.07,s1:.2,i:6,r:rnd(6),c:i%2?'#ffffff':'#ffe9a8',a:1,life:.6}));
+ S.shock(g.feet(),'#ffe9a8',2.1,.6);await S.tw(440,k=>{g.tone=t0*(1-k);set(.86+.14*k)});g.set=v=>set(v>.5?1:v);S.white(.3,'#fff6dc');S.sd('perfect');D.halo(g.at('chest'),1.1,'#ffffff');S.sparkle(g.at('chest'),'#ffe9a8',14,.6);S.mark('seal',[g.x,0,g.z],{c:'#ffd76a',s0:.5,s1:2.0,life:1.2,a:.9});g.play('taunt',{sp:1.4});S.say(g,'Тепер я справжній',{c2:'#ffe27a',life:1.5});await S.wait(640);S.shot.zoom=1},
+// from the emptiness behind his back
+async veil(D){const{B}=D;await nobody(D,B.x+D.d*(1.2+D.rad),-D.d,D.any(['thrust','slash','back']),'З ПОРОЖНЕЧІ!');await homeB(D)},
+// and here as well
+async step(D){const{B}=D;await nobody(D,B.x-D.d*(1.25+D.rad*1.2),D.d,D.any(['over','slash','spin']),'І ТУТ!',{big:1,imp:80,impC:MIRL});await homeB(D)},
+// a lock falls on the chains
+async chains(D){const{S,B,V3}=D,z=.30+D.rad*.6,q=B.at('chest'),g=D.mk(.60,{p:'lock',at:V3(q.x,q.y+2.8,q.z+z),raw:1});S.sd('swing');await D.fly(g,g.position,()=>{const v=B.at('chest');v.z+=z;return v},210,{ez:'i',tr:0});S.sd('clang');S.quake(.55);S.stop(60);S.spark(B.at('chest'),'#fff0c0',28);D.halo(g.position,.7,'#ffffff');D.word(()=>B.top(.55),'КЛАЦ!',{s:S.w<560?32:50,life:1});let t=0;g.step=dt=>{t+=dt;const v=B.at('chest');g.position.set(v.x,v.y,v.z+z);g.rotation.z=.25*sin(t*26)*max(0,1-t*2)};
+ if(D.o.brk){S.chips(B.at('chest'),'#c8d0dc',20);S.wait(200).then(()=>S.say(B,'Броня тріснула!',{c2:'#ffd0a0'}))}if(!B.beast)B.play('tremble',{sp:1.4});await S.wait(680);g.step=null;await D.out(g,200)},
+async glare(D){const{S,B}=D;S.white(.55,'#fff6d0');S.sd('perfect');for(let i=0;i<4;i++)S.wait(i*80).then(()=>D.halo(B.at('head'),.4+.25*i,i%2?'#ffffff':'#ffe9a0',.4));if(!B.beast)B.play('tremble',{sp:1.5});D.word(()=>B.top(.5),'ЗАСЛІПЛЕНО',{s:S.w<560?22:34,life:1.2,c2:'#ffe27a'});await S.wait(560)},
+async island(D){const{S,B,V3}=D;S.quake(.9);S.sd('boom');S.dust(B.feet(),12,1.6);S.shock(B.feet(),MIRC,4,.7);for(let i=0;i<5;i++)S.wait(i*110).then(()=>S.num(()=>{const h=B.at('head');return V3(h.x+.6*cos(i*1.3),h.y+.3+.12*(i%2),h.z)},'?',{s:S.w<560?28:40,life:1,vy:-18,c:'#ffffff',c2:MIRC,o:'#1c0a3a',r:(i-2)*.12}));if(!B.beast&&!B.dead)B.play('shrug',{sp:.9});await S.wait(760)},
+async world(D){const{S,A}=D;S.sd('perfect');for(let i=0;i<4;i++)S.wait(i*90).then(()=>S.shock(A.feet(),i%2?'#ffffff':MIRC,2+i*.6,.6));S.sparkle(A.at('chest'),MIRL,22,.8);S.say(A,'Усе спочатку!',{c2:MIRC,s:S.w<560?26:36,life:1.4});await S.wait(620)}};
+async function truth(S,name,o={}){need();const A=S.hero,B=S.foe,f=TRUTH[name];if(!f||!A||!B||A.gone||B.gone||S.reduce&&!o.n)return;const vis=A.alpha,D=Dir(S,A,B,{c:MIRC,...o,n:o.n||0});
+ if(S.reduce){while(D.left()>0){D.hit();await S.wait(60)}await homeB(D);return}
+ try{await f(D);while(D.left()>0){D.hit();await S.wait(60)}}finally{D.clean();if(vis<.9)S.show(A,vis)}}
 /* ===== the manner of a branch: it opens a scene, lands a blow and ends the scene in its own way ===== */
 const blend=(a,b,k)=>{const T=X.T;return'#'+new T.Color(a).lerp(new T.Color(b),k).getHexString()};
 // how the close-up is drawn: how much of the colour of the branch, how many lines
@@ -884,10 +921,12 @@ const manEnd=D=>{const{S,A,sty}=D;if(D.twn){for(const g of D.twn)S.gone(g,200);D
 const manDrop=D=>{const{S,A}=D;if(D.twn)for(const g of D.twn)if(S.actors.includes(g))S.drop(g);D.twn=null;if(D.dome){D.dome.off();D.dome=null}if(D.sty==='power'&&D.man)A.aura(null,0,60);D.spirit=null;D.on=0};
 /* ===== what stays on the stage between the turns ===== */
 // the store of every fruit: thing, size, whose, how it hangs, the most of them
-const STORE={slipper:['slipper',.36,'A','sky',6],soup:['pot',.50,'A','side',1],tickle:['feather',.40,'B','cling',5],bubble:['bubble',.44,'A','ring',5],confetti:['popper',.42,'A','sky',3],snail:['snail',.46,'A','side',1],fluff:['seed',.40,'B','ring',6],paper:['sheet',.36,'A','ring',4],vine:['root',.46,'B','feet',6],honey:['puddle',.42,'B','pud',1],rust:['flake',.30,'B','cling',7],junk:['gear,spoon,boot',.44,'A','heap',3],fungi:['mushroom',.40,'B','yard',5],owl:['eye',.26,'B','sky',5],ember:['flame',.34,'B','cling',7],frost:['flakeice',.38,'B','ring',3],glass:['shard',.36,'A','ring',6],magnet:['magnet',.50,'A','back',1],whirl:['leaf',.34,'A','whirl',4],sand:['hourglass',.42,'A','back',1],thunder:['orb',.34,'A','ring',6],shadow:['blot',.40,'A','feet',5],aurora:['ribbon',.60,'A','back',1],comet:['star',.30,'A','high',6],whale:['note',.36,'A','ring',5]};
+const STORE={slipper:['slipper',.36,'A','sky',6],soup:['pot',.50,'A','side',1],tickle:['feather',.40,'B','cling',5],bubble:['bubble',.44,'A','ring',5],confetti:['popper',.42,'A','sky',3],snail:['snail',.46,'A','side',1],fluff:['seed',.40,'B','ring',6],paper:['sheet',.36,'A','ring',4],vine:['root',.46,'B','feet',6],honey:['puddle',.42,'B','pud',1],rust:['flake',.30,'B','cling',7],junk:['gear,spoon,boot',.44,'A','heap',3],fungi:['mushroom',.40,'B','yard',5],owl:['eye',.26,'B','sky',5],ember:['flame',.34,'B','cling',7],frost:['flakeice',.38,'B','ring',3],glass:['shard',.36,'A','ring',6],magnet:['magnet',.50,'A','back',1],whirl:['leaf',.34,'A','whirl',4],sand:['hourglass',.42,'A','back',1],thunder:['orb',.34,'A','ring',6],shadow:['blot',.40,'A','feet',5],aurora:['ribbon',.60,'A','back',1],comet:['star',.30,'A','high',6],whale:['note',.36,'A','ring',5],mirage:['wisp',.32,'B','moth',3]};
 const THORN={tickle:['feather',.46,9,'collar'],vine:['hedge',.62,3,'wall'],ember:['flame',.46,8,'fire'],frost:['icicle',.62,7,'ice'],comet:['meteor',.42,4,'orbit'],magnet:['nail',.36,6,'orbit']};
 const SLOW={slipper:['slipper',.36],rust:['lock',.32],snail:['puddle',1.0,'#c8e08a'],sand:['puddle',1.05,'#e8c46a'],whale:['puddle',1.1,'#4a9ad8']};
 const place=(how,i,n,t,a,g,s,q)=>{const d=a.dir,x=a.x,z=a.z,y0=a.g.position.y,u=n>1?i/(n-1)-.5:0,w=t+i*TAU/n;switch(how){
+ case'moth':{const h=a.at('head'),v=t*1.5+i*TAU/3,r=.52+(a.rad||0)*.4;g.position.set(h.x+cos(v)*r,h.y+.10+.10*sin(t*2.3+i*2),h.z+sin(v)*r*.8);g.rotation.y=.4*sin(t+i);g.rotation.z=.2*sin(t*3+i);break}
+ case'mirr':{const v=-t*.8+i*TAU/n;g.position.set(x+cos(v)*1.12,y0+1.02+.06*sin(t*1.7+i),z+sin(v)*.86);g.rotation.y=PI/2-v;break}
  case'sky':g.position.set(x+sin(u*2.2)*.80,2.08+cos(u*2.2)*.26+.05*sin(t*2+i)+(a.h||1.8)-1.8,z-.10);g.rotation.y=d*.6+.2*sin(t+i);break;
  case'ring':g.position.set(x+cos(w*.9)*.80,y0+.95+.42*sin(i*2.4)+.05*sin(t*2+i),z+sin(w*.9)*.58);g.rotation.y=-w*.9;break;
  case'whirl':g.position.set(x+cos(w*3.4)*.72,y0+.35+.38*i,z+sin(w*3.4)*.55);g.rotation.set(t*3+i,-w*3.4,0);break;
@@ -918,10 +957,11 @@ Object.assign(GR,{bone:.7,shieldp:.6,mirror:.6,fist:.7,bell:.55,gavel:.6,coralb:
 let S0=null;const V3f=(x,y,z)=>({x,y,z}),AIM=(g,x,y,z)=>{g.quaternion.setFromUnitVectors(X.V3(TIP[g.n]==='x'?1:0,TIP[g.n]==='x'?0:TIP[g.n]||1,0),X.V3(x,y,z).normalize())};
 // one record of everything that should be seen now
 function wanted(S,L){const W=[],sc=(i,k)=>{const m=String(L.sc&&L.sc[i]||'').match(new RegExp('(?:^| )'+k+'=(\\S+)'));return m?m[1].split(',')[0]:''},few=n=>S.low?Math.ceil(n*.6):n;
- const q=STORE[L.id];if(q&&L.n>0||L.id==='magnet'&&L.po||L.id==='aurora'){const[ps,s,who,how,mx]=q,P=ps.split(','),n=L.id==='comet'?min(L.stars.length,mx):mx===1?1:min(few(mx),L.n);for(let i=0;i<n;i++){const k=mx===1?1+.75*min(1,L.n/L.m):1;W.push({key:'s'+i,p:P[i%P.length],s:s*(L.id==='magnet'||L.id==='aurora'?1.25:k),who,how,i,n,c:L.id==='magnet'?(L.po<0?'#3a7ae0':'#e0384a'):L.id==='aurora'?HUES[L.hue%3]:L.id==='honey'?'#f0a81e':0,v:L.id==='magnet'?L.po:L.id==='aurora'?L.hue%3:0,q:L.id==='comet'?L.stars[i]:0,grow:mx===1})}}
+ const q=STORE[L.id];if(q&&L.n>0||L.id==='magnet'&&L.po||L.id==='aurora'){const[ps,s,who,how,mx]=q,P=ps.split(','),n=L.id==='mirage'?min(mx,L.n):L.id==='comet'?min(L.stars.length,mx):mx===1?1:min(few(mx),L.n);for(let i=0;i<n;i++){const k=mx===1?1+.75*min(1,L.n/L.m):1;W.push({key:'s'+i,p:P[i%P.length],s:s*(L.id==='magnet'||L.id==='aurora'?1.25:k),who,how,i,n,c:L.id==='magnet'?(L.po<0?'#3a7ae0':'#e0384a'):L.id==='aurora'?HUES[L.hue%3]:L.id==='honey'?'#f0a81e':L.id==='mirage'?MIRC:0,v:L.id==='magnet'?L.po:L.id==='aurora'?L.hue%3:0,q:L.id==='comet'?L.stars[i]:0,grow:mx===1})}}
  if(L.trap>=0)W.push({key:'trap',p:sc(L.trap,'p')||'lid',s:(+sc(L.trap,'s')||1)*GS*(TALL.has(sc(L.trap,'p'))?.95:1),who:'A',how:'trap',i:0,n:1,v:L.trap});
  L.pets.forEach((e,j)=>{const p=e.p||sc(e.i,'p');if(p==='bee')for(let i=0;i<3;i++)W.push({key:'p'+j+i,p,s:.40,who:'A',how:'swarm',i,n:3});else if(p==='mask')W.push({key:'p'+j,p,s:.40,who:'B',how:'ear',i:0,n:1});else W.push({key:'p'+j,p:p||'pot',s:p==='cannon'?1.05:.92,who:'A',how:'pet',i:j,n:1})});
  L.late.forEach((e,j)=>{if(L.id==='snail'){W.push({key:'l'+j,p:'snail',s:.70,who:'A',how:'mail',i:0,n:1,q:e.n});W.push({key:'m'+j,p:'gift',s:.34,who:'A',how:'mail',i:1,n:1,q:e.n})}else if(L.id==='bubble')W.push({key:'l'+j,p:'bubble',s:2.35,who:'B',how:'hold',i:0,n:1,c:'#bfeaff'});else W.push({key:'l'+j,p:'hourglass',s:.42,who:'B',how:'above',i:0,n:1})});
+ if(L.mr>0)for(let i=0;i<4;i++)W.push({key:'q'+i,p:'mirror',s:.46,who:'A',how:'mirr',i,n:4});if(L.vr)for(let i=0;i<2;i++)W.push({key:'v'+i,p:'wisp',s:.26,who:'A',how:'ring',i:i*2,n:4,c:MIRC});
  const t=L.th.length&&THORN[L.id];if(t)for(let i=0,n=few(t[2]);i<n;i++)W.push({key:'t'+i,p:t[0],s:t[1],who:'A',how:t[3],i,n});
  if(L.slo&&SLOW[L.id]){const[p,s,c]=SLOW[L.id];if(p==='puddle')W.push({key:'o',p,s,who:'B',how:'pud',i:0,n:1,c});else for(let i=0;i<2;i++)W.push({key:'o'+i,p,s,who:'B',how:'foot',i,n:2})}
  if(L.ice)W.push({key:'ice',p:'iceblock',s:1.06,who:'B',how:'ice1',i:0,n:1});return W}
@@ -933,7 +973,7 @@ function sync(S,L){need();const TH=things(S),M=S.keepers||(S.keepers=new Map());
  const A=S.hero;if(A){const v=!!(L&&L.dg);if(v!==!!A.halfs){A.halfs=v;S.fade(A,v?.42:1,280,1)}}}
 // small signs of what lasts
 function pulse(S,dt){const L=S.powL,A=S.hero,B=S.foe;if(!L||!A||!B)return;const{rnd}=X,t=S.powC=(S.powC||0)+dt,ev=(k,s)=>{const m='pp'+k;if((S[m]??0)<=t){S[m]=t+s*rnd(.8,1.2);return true}return false},vis=B.g.visible&&!B.dead,seen=A.g.visible;
- if(vis){const h=B.at('head');if(L.asleep&&ev('z',.75))S.num(X.V3(h.x+.25,h.y+.35,h.z),'z',{s:rnd(16,28),life:1.5,vy:-26,c:'#ffffff',c2:'#bfd0ff',o:'#1c1840',r:rnd(-.2,.2)});if(L.own&&ev('o',.8))S.num(X.V3(h.x+rnd(-.5,.5),h.y+.35,h.z),'?',{s:rnd(18,26),life:1.1,vy:-16,c:'#fff6c0',c2:'#ffb04a',o:'#3a1a30',r:rnd(-.4,.4)});if(L.bl&&ev('b',.22)){const a=t*5;S.sprite(0,{x:h.x+cos(a)*.26,y:h.y+.02+.08*sin(a*1.7),z:h.z+.18+.1*sin(a),s0:.10,s1:.24,i:rnd(4)|0,r:rnd(6),c:L.c,a:.75,life:.6,fi:.2,fo:.4})}if(L.mk&&ev('m',1.5))S.mark('seal',[B.x,0,B.z],{c:'#ff5a5a',s0:1.5,s1:1.7,life:1.7,a:.55,fo:2});if(L.gag&&ev('g',1.3)){const q=B.beast?B.at('chest'):B.at('hand.R');S.sprite(1,{x:q.x,y:q.y,z:q.z+.15,s0:.5,s1:.2,i:8,c:'#ffffff',a:.8,life:.5})}}
+ if(vis){const h=B.at('head');if(L.asleep&&ev('z',.75))S.num(X.V3(h.x+.25,h.y+.35,h.z),'z',{s:rnd(16,28),life:1.5,vy:-26,c:'#ffffff',c2:'#bfd0ff',o:'#1c1840',r:rnd(-.2,.2)});if(L.own&&ev('o',.8))S.num(X.V3(h.x+rnd(-.5,.5),h.y+.35,h.z),'?',{s:rnd(18,26),life:1.1,vy:-16,c:'#fff6c0',c2:'#ffb04a',o:'#3a1a30',r:rnd(-.4,.4)});if(L.bl&&ev('b',.22)){const a=t*5;S.sprite(0,{x:h.x+cos(a)*.26,y:h.y+.02+.08*sin(a*1.7),z:h.z+.18+.1*sin(a),s0:.10,s1:.24,i:rnd(4)|0,r:rnd(6),c:L.c,a:.75,life:.6,fi:.2,fo:.4})}if(L.id==='mirage'&&L.n>=L.m&&ev('e',.13)){const s=rnd()<.5?-1:1;S.sprite(1,{x:h.x+B.dir*.10+s*.05,y:h.y+.05,z:h.z+.12,vy:.45,s0:.12,s1:.03,i:6,r:rnd(6),c:rnd()<.4?'#ffffff':L.c,a:1,life:.4,fi:.03})}if(L.mk&&ev('m',1.5))S.mark('seal',[B.x,0,B.z],{c:'#ff5a5a',s0:1.5,s1:1.7,life:1.7,a:.55,fo:2});if(L.gag&&ev('g',1.3)){const q=B.beast?B.at('chest'):B.at('hand.R');S.sprite(1,{x:q.x,y:q.y,z:q.z+.15,s0:.5,s1:.2,i:8,c:'#ffffff',a:.8,life:.5})}}
  if(seen){if(L.wd&&ev('w',1.1)){const q=A.at('chest');S.sprite(1,{x:q.x,y:q.y-.1,z:q.z+.1,s0:1.7,s1:2.0,i:8,c:lit(L.c,.4),a:.45,life:1.1,fi:.3,fo:.4})}if(L.pw&&ev('p',.24)){const q=A.at(rnd()<.5||A.beast?'chest':'hand.R');S.sprite(1,{x:q.x+rnd(-.3,.3),y:q.y+rnd(-.3,.2),z:q.z+.2,vy:1.1,s0:.05,s1:.16,i:6,r:rnd(6),c:L.c,a:1,life:.5})}}
  if(L.id==='thunder'&&L.n>1&&seen&&ev('t',.55)){const q=A.at('chest');S.bolt(X.V3(q.x+rnd(-.7,.7),q.y+rnd(-.6,.7),q.z+.2),X.V3(q.x+rnd(-.7,.7),q.y+rnd(-.6,.7),q.z+.2),L.c,{w:.03,life:.1,j:.2})}}
 // the thing that waited meets the blow
@@ -1029,4 +1069,4 @@ async function foe(S,o){need();const A=S.foe,B=o.target||S.hero;if(!A||!B||A.gon
  finally{if(!res&&o.hit)res=o.hit(0);D.clean();if(!B.gone&&abs(B.x-h0)>.02&&B===S.hero)S.back(B)}}
 // nothing may be left on the stage: another branch, another foe, the end
 function clean(S,all){if(!S.things)return;for(const g of[...S.things.live])if(all||!g.stay)S.things.drop(g);lightsOff(S);if(S.seaW)S.seaW.see(0);if(S.crW)S.crW.see(0);if(all){if(S.keepers)S.keepers.clear();S.powL=S.powF=null;if(S.hero)S.hero.halfs=false}}
-return{kit,foe,wind,broke,gest,omen,sync,clash,clean,SC,PR,RL,FULL,ANS,EV,STORE,things}})();
+return{kit,believe,truth,foe,wind,broke,gest,omen,sync,clash,clean,SC,PR,RL,FULL,ANS,EV,STORE,things}})();

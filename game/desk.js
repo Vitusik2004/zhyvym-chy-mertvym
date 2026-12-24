@@ -130,7 +130,7 @@ const CARE='Гра почекає, ти важливіше за будь-яку 
 
 /* ---------- what Claude is told ---------- */
 // the fruit: what makes it special and what every power that is awake does
-function fruitBrief(f){const K=typeof FRU!=='undefined'&&f.id&&FRU.F[f.id],L=(f.abilities||[]).filter(a=>P.total>=(+a.unlock||0));if(!K||!K.kit)return{name:f.name,powers:L.map(a=>a.name+(a.desc?': '+clean(a.desc,150):''))};
+function fruitBrief(f){const K=typeof FRU!=='undefined'&&f.id&&FRU.F[f.id],L=(f.abilities||[]).filter(a=>P.total>=(+a.unlock||0)),O=!K&&P.own&&P.own();if(!K||!K.kit)return{name:f.name,...(O?{special:O.special}:{}),powers:L.map((a,i)=>a.name+': '+(O&&O.rule(a,i)||clean(a.desc||'',150)))};
   const H=FRU.heart(K.id);return{name:f.name,special:H.n+': '+H.t,temper:K.tr.n+': '+K.tr.t,powers:FRU.powers(K.id,1).filter(a=>P.total>=a.unlock).map(a=>a.name+': '+a.rule.map(q=>q[0]).join('. '))}}
 function known(){const m=new Map();for(const e of deeds().sort((a,b)=>(a.at||'')<(b.at||'')?1:-1)){const k=e.key||stems(e.title).join('-');if(!k)continue;const q=m.get(k)||{key:e.key||'',title:e.title,best:0,unit:e.unit||'',last:(e.at||'').slice(0,10)};q.best=Math.max(q.best,+e.n||0);m.set(k,q)}return[...m.values()].slice(0,40)}
 function facts(){const w=P.world||{},o=P.poster,s=wind(),here=P.pos(),L=w.islands||[],nx=L[here.n];return{now:new Date().toLocaleString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}),

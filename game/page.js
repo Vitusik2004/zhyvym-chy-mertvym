@@ -1558,7 +1558,7 @@ function deskAfter(loot){if(loot.length){showLoot({gold:0,pearls:loot.reduce((s,
 // what stands on the way, in words for the journal window
 const wallOf=u=>{const k=walled(u);return k?opensAt(u):''};
 const siegesNow=()=>Object.values(SIEGE).filter(q=>!siegeWon(q)&&(q.need?total>=q.u&&(q.id!=='well'||passed('g1'))&&(q.id!=='g2'||!!inv.deep):reach()>=q.u)).map(q=>({name:q.n,gives:q.sum,still_needs:siegeNeeds(q).filter(x=>!x[1]).map(x=>x[0])}));
-const DHANDS=()=>({el,btn,icEl,fmt,kfmt,sign,days,ask,chime,faceEl,deedIc,streakInfo,idleDays,isToday,todayKey,dNum,todayTasks,rhythm,weekly,pos,reach,wallOf,siegesNow,treasureOf,lookId,npcLook,npcKey,saveInv,after:deskAfter,chapters:chapOpen,wars:WARS,places:PLACES,
+const DHANDS=()=>({el,btn,icEl,fmt,kfmt,sign,days,ask,chime,faceEl,deedIc,streakInfo,idleDays,isToday,todayKey,dNum,todayTasks,rhythm,weekly,pos,reach,wallOf,siegesNow,own:()=>({special:'Омана: '+omSays,rule:(a,i)=>(omRule(a.id||ABIL[i],powM())||[]).map(q=>q[0].replace(/\u2060/g,'')).join('. ')}),treasureOf,lookId,npcLook,npcKey,saveInv,after:deskAfter,chapters:chapOpen,wars:WARS,places:PLACES,
   bossFace:b=>faceOf(lookOf({...b})),themeId:n=>Object.keys(THN).find(k=>THN[k]===n)||'',bondQuest:id=>{const S=CSTORY[id],k=bondOf(id).ch||0;return S&&k<3&&bondLv(id)>=BNEED[k]?S.ch[k][1]:''},
   get db(){return db},get world(){return world},get inv(){return inv},get poster(){return poster},get entries(){return entries},get total(){return total}});
 /* ---- fair play: in the game of a new captain only lines written by the game itself raise the bounty, once each and never above what the rules allow ---- */
@@ -1652,6 +1652,9 @@ async function view3D(st){const T=await loadFight();if(BT!==st)return null;
     // a move of another branch is shown in the colours of its own branch
     async move(n,o){const was=S.sty,other=o.br&&o.br!==was;if(other){F.theme(st.th||null,o.br);S.style(o.br)}try{if(n==='dbl')return S.dbl&&await F.MV.dblStrike(S,S.dbl,B(),o);if(n==='clone'&&S.dbl)await F.MV.dblGone(S,S.dbl);return await F.MV[n](S,A(),B(),o)}finally{if(other&&S.sty===o.br){F.theme(st.th||null,was);S.style(was)}}},
     kit:(n,o)=>POWV.kit(S,n,o),sync:l=>POWV.sync(S,l),
+    // the captain's own fruit: the foe believes; what has come true shows itself
+    async believe(o){if(typeof POWV!=='undefined')return POWV.believe(S,o);S.title('ПОВІРИВ!',{y:.2,c2:'#d9c4ff'});await S.wait(500)},
+    async truth(n,o){if(typeof POWV!=='undefined')return POWV.truth(S,n,o)},
     style(id){if(S.things)POWV.clean(S);if(S.mir&&S.mir.who)S.mir.shatter();S.world=S.worlds=S.mir=S.blm=S.anch=S.bigF=S.chn=null;F.theme(st.th||null,id);S.style(id)},
     dblGone:()=>S.dbl&&F.MV.dblGone(S,S.dbl),
     unveil:()=>F.MV.unveil(S,A()),
@@ -1697,7 +1700,7 @@ function viewLite(st){const box=$('blite');box.hidden=false;box.textContent='';$
     async foe(o){if(o.name)num('foe',o.name,'#ffd23f');if(o.sc&&!o.n){cls(E,'cast',600);SND.fx('power');await wait(420);if(o.fx)o.fx();await wait(300);return}cls(E,'lunge',420);await wait(230);const r=o.hit(0),me=r.t==='mirror'||r.t==='own';if(r.t==='hit'||r.t==='trap'&&r.v){num('hero','−'+r.v,'#ff8a7a');cls(H,'hurt',320);SND.fx('hit')}else num(me?'foe':'hero',me?'−'+r.v:r.say||'Промах','#bfe9ff');await wait(420);if(o.fx)o.fx()},
     async wind(o){num('foe','ЗАМАХ!','#ff8a6a');cls(E,'cast',600);SND.fx('title');await wait(800)},async broke(){num('foe','ЗІРВАНО!','#9be3a4');cls(E,'hurt',320);SND.fx('boom');await wait(620)},omen(F){E.classList.toggle('big',!!(F&&F.big))},heal2(v){num('foe','+'+v,'#9be3a4')},
     async kit(n,o){const k=o.n||0;if(o.name)num('hero',o.name,'#ffd23f');cls(H,'cast',600);SND.fx('mist');await wait(k?260:560);for(let i=0;i<k;i++){if(n!=='round')cls(H,'lunge',380);SND.fx('swing');await wait(190);hitE(o.hit(i,0));await wait(k>3?120:300)}if(o.fx)o.fx();await wait(160)},sync(){},
-    dblGone:quiet,unveil:quiet,style(){},arm(){},stun(){},unstun(){},async stunned(){num('foe','…','#ffe27a');await wait(500)},
+    dblGone:quiet,unveil:quiet,style(){},arm(){},stun(){},unstun(){},async stunned(){num('foe','…','#ffe27a');await wait(500)},async believe(){num('foe','ПОВІРИВ!','#d0b0ff');cls(E,'hurt',320);SND.fx('perfect');await wait(560)},async truth(n,o){for(let i=0;i<(o.n||0);i++){cls(H,'lunge',380);SND.fx('swing');await wait(190);hitE(o.hit(i,0));await wait(260)}},
     async grudge(id,o){num('hero',o.v?'−'+o.v:'Блок','#ff9f6b');await wait(400)},
     async friend(id,o){num('hero',o.t||'','#ffd23f');if(o.hit)hitE(o.hit(0));if(o.v)num('hero','+'+o.v,'#9be3a4');await wait(500)},
     async combo(id,o){for(let i=0;i<o.n;i++){cls(H,'lunge',380);await wait(200);hitE(o.hit(i));await wait(260)}},
@@ -1730,7 +1733,7 @@ async function openBattle(en,opt={}){
   if(!dummy&&(st.final||en.war||en.rank==='admiral'||ek0(en)==='crown')){st.helpers=friendsFor(en);const fs=foesFor(en);if(fs.length){st.foe=fs[hashS(todayKey()+en.name)%fs.length];st.ehp=Math.round(st.ehp*1.15);st.dmin+=2;st.dmax+=3}}
   // foes grow together with the fruit
   if(!dummy){const g=(1-Math.exp(-seedsOf().all/18))*(en.mech?.4:1);st.ehp=Math.round(st.ehp*(1+.6*g));if(st.sw)st.warBase*=1+.6*g;st.dmin=Math.round(st.dmin*(1+.45*g));st.dmax=Math.round(st.dmax*(1+.45*g))}
-  const tf=opt.fruit&&typeof FRU!=='undefined'&&FRU.F[opt.fruit]||null;st.trial=tf?opt.fruit:null;st.fr=tf||FRD();st.tr=st.fr?st.fr.tr:{};st.th=st.fr?st.fr.th:null;st.fb=fbSnap(opt);st.ws=WSD[opt.ws]?opt.ws:wsNow();st.tryId=opt.act||null;st.php=Math.round(st.php*(1+.06*frk(st,'g1'))*(st.tr.hp||1));st.pmax=st.php;if(st.tr.sh)st.shield+=st.tr.sh;st.emax=st.ehp;
+  const tf=opt.fruit&&typeof FRU!=='undefined'&&FRU.F[opt.fruit]||null;st.trial=tf?opt.fruit:null;st.fr=tf||FRD();st.tr=st.fr?st.fr.tr:{};st.th=st.fr?st.fr.th:null;st.fb=fbSnap(opt);st.ws=WSD[opt.ws]?opt.ws:wsNow();st.tryId=opt.act||null;st.om=!st.fr&&poster.fruit?+(fmLv()>=OMR):null;st.php=Math.round(st.php*(1+.06*frk(st,'g1'))*(st.tr.hp||1));st.pmax=st.php;if(st.tr.sh)st.shield+=st.tr.sh;st.emax=st.ehp;
   if(+en.unlock>=5e8&&!en.mate)en.will=true;if(en.mate)mateSetup(st,en);
   st.lk=en.war||en.siege?waveLook(en,0):lookOf(en);st.again=()=>openBattle({...en0},{demo:opt.demo,ws:opt.ws,fruit:opt.fruit});
   BT=st;const O=$('battle');O.className='';O.hidden=false;document.body.style.overflow='hidden';$('blite').hidden=true;
@@ -1739,13 +1742,13 @@ async function openBattle(en,opt={}){
   $('bmode').className=st.final?'fin':'';
   const intro=en.war?'Велика війна: '+en.waves.length+' хвилі поспіль, одне друге життя. '+(st.warNote||''):en.siege?(st.final?'Штурм: ':'Навчальний штурм: ')+(en.waves.length>2?'три хвилі':'дві хвилі')+' поспіль. Між ними команда встигне тебе підлатати.':en.evt?'Морська подія дня. Перемога приносить трофеї.':tf?'Приміряєш «'+tf.name+'». Усі одинадцять здібностей відкрито, пробуй будь-яку.':dummy?'Опудало чекає. Приміряй будь-яку гілку: здібності діятимуть і виглядатимуть по-різному.':en.mate?'Нагорода не змінюється ні в кого. Двійник вчиться: після твоєї перемоги він стане спритнішим. '+(MTRAIT[en.mate.branch]||''):st.final?'Випробування пройдено: ця перемога буде зарахована.':'Тренувальний бій. Щоб перемога зарахувалася, спершу пройди випробування: '+(en.how||'');
   say(intro);hud();buttons();
-  curtain(st);const t0=Date.now(),kt=st.fr&&st.fr.kit,pw=kt||!dummy?loadPow():null;
+  curtain(st);const t0=Date.now(),kt=st.fr&&st.fr.kit,pw=kt||!dummy||st.om!=null?loadPow():null;
   try{const no3d=opt.lite||window.__LITE;if(no3d)throw new Error('lite');st.v=await view3D(st);if(BT!==st){st.v&&st.v.dispose();return}}catch(e){if(BT!==st)return;if(!/lite/.test(e&&e.message))console.warn('fight 3d',e&&e.message);st.v=viewLite(st)}
   if(pw){const ok=await pw;if(BT!==st)return;if(kt){if(ok)POW.start(st,kt);else st.nopow=1}foesUp(st);hud();buttons()}
   await new Promise(r=>setTimeout(r,Math.max(0,(dummy||reduce?300:1250)-(Date.now()-t0))));if(BT!==st)return;
   curtain(null);st.v.pad({t:0,b:0,l:0,r:0},1);
   if(!dummy){st.enter=1;await show(st,'enter',{name:st.lk.name||en.name,title:en.title||'',c:faceCol(faceOf(st.lk)),me:poster.epithet||poster.name||'Капітан'});st.enter=0;if(st.v.speed)st.v.speed(BSPD[bspd])}else await wait(260);
-  if(BT!==st)return;O.classList.add('live');requestAnimationFrame(()=>padSync());if(st.k)POW.sync(st);
+  if(BT!==st)return;O.classList.add('live');requestAnimationFrame(()=>padSync());if(st.k)POW.sync(st);omSync(st);
   if(!dummy){const x=en.mate?'Дружній бій! Навпроти тебе двійник: '+en.name+'. '+(MTRAIT[en.mate.branch]||''):(en.name+' кидає виклик!'+(st.foe?' '+nameOf(st.foe)+' пам\'ятає образу і б\'ється на його боці!':'')+(st.helpers.length?' Хтось із давніх друзів стежить за боєм…':''));say(st.final||en.war||en.siege?x+' '+intro:x)}
   if(st.nopow)say('Сили плоду не завантажилися: перевір інтернет. Поки що допоможе зброя.');
   if(en.war&&!dummy)await warWave(st);
@@ -1768,7 +1771,7 @@ function hud(){const st=BT;if(!st)return;const bar=(h,g,n,v,m)=>{const p=Math.ma
   if(st.fb&&st.fb.s){const c=chip(BRD[st.fb.s].n,'sty');c.style.setProperty('--b',BRD[st.fb.s].c);P.append(c)}if(st.fm)P.append(chip(BRI[st.fm.id].n,'g',st.fm.n));if(st.nx>1)P.append(chip('Удар','r','×'+x1(st.nx)));if(st.nf>1)P.append(chip('Плід','v','+'+pct(st.nf-1)));if(st.free>0)P.append(chip('Мить','g'));if(st.ctr>0)P.append(chip('Відплата','k',st.ctr));if(st.rh>0)P.append(chip('Ритм','g',st.rh));if(st.ws==='guns'&&st.amm===2)P.append(chip('Потрійний','g'));
   if(st.shield>0)P.append(chip('Щит','b',st.shield));if(st.mirror)P.append(chip('Дзеркало','v',st.mirror>1?st.mirror:null));if(st.veil)P.append(chip('Вуаль','v',st.veil));if(st.dbl)P.append(chip('Подвійник','v',st.dbl.n));if(st.clone)P.append(chip('Приманка','v'));if(st.crit)P.append(chip('Крит','g'));if(st.dodge>0)P.append(chip('Ухиляння','k',st.dodge));if(st.regenN>0)P.append(chip('Лікування','k',st.regenN));
   if(st.k)for(const[t,c,v,e]of POW.chips(st))(e?E:P).append(chip(t,c,v));if(st.hx)for(const[t,c,v,e]of FOES.chips(st))(e?E:P).append(chip(t,c,v));
-  if(st.dbt>0)E.append(chip('Сумнів','b',st.dbt));if(st.dot)E.append(chip('Проростання','v',st.dot.n));if(st.wnd)E.append(chip('Рана','r',st.wnd.n));if(st.brn)E.append(chip(st.tr.n||'Опік','r',st.brn.n));if(st.stun>0)E.append(chip('Оглушення','g',st.stun));if(st.armor>0)E.append(chip('Панцир','r',st.armor));if(st.bound)E.append(chip('Скутий','v'));if(st.rage>0)E.append(chip('Лють','r','+'+st.rage));if(en.will)E.append(chip('Воля','r'));if(en.elemental)E.append(chip('Стихія','b'));if(en.mech==='immortal'&&!st.revived)E.append(chip('Безсмертя','b'));if(en.mech==='echo')E.append(chip('Відлуння','g'));if(en.mech==='poison')E.append(chip('Отрута','b'));if(en.mech==='ink')E.append(chip('Чорнило','r'))}
+  if(st.om>0)E.append(st.om>=OMN?chip('Повірив!','g'):chip('Омана','v',st.om+'/'+OMN));if(st.omb>0)E.append(chip('Засліплено','k',st.omb));if(st.dbt>0)E.append(chip('Сумнів','b',st.dbt));if(st.dot)E.append(chip('Проростання','v',st.dot.n));if(st.wnd)E.append(chip('Рана','r',st.wnd.n));if(st.brn)E.append(chip(st.tr.n||'Опік','r',st.brn.n));if(st.stun>0)E.append(chip('Оглушення','g',st.stun));if(st.armor>0)E.append(chip('Панцир','r',st.armor));if(st.bound)E.append(chip('Скутий','v'));if(st.rage>0)E.append(chip('Лють','r','+'+st.rage));if(en.will)E.append(chip('Воля','r'));if(en.elemental)E.append(chip('Стихія','b'));if(en.mech==='immortal'&&!st.revived)E.append(chip('Безсмертя','b'));if(en.mech==='echo')E.append(chip('Відлуння','g'));if(en.mech==='poison')E.append(chip('Отрута','b'));if(en.mech==='ink')E.append(chip('Чорнило','r'))}
 function padSync(cut){const st=BT;if(!st||!st.v)return;const O=$('battle');O.style.setProperty('--ah',$('bact').offsetHeight+($('bsty').hidden?0:$('bsty').offsetHeight+8)+8+'px');O.style.setProperty('--db',$('bdock').offsetHeight+'px');const h=innerHeight,pe=$('bplates'),pb=O.classList.contains('done')?0:pe.offsetTop+pe.offsetHeight,free=O.classList.contains('busy'),d=(free?$('blog'):$('bdock')).getBoundingClientRect(),wide=innerWidth/innerHeight>1.1;
   O.style.setProperty('--bph',Math.ceil(pb)+'px');st.v.top(wide?0:pb+(O.classList.contains('live')?58:8));
   const bh=free?$('blog').offsetHeight+26:$('bdock').offsetHeight+4;st.v.pad({t:O.classList.contains('done')?8:Math.min(h*.3,pb*(wide?.55:1)+4),b:Math.min(h*.56,bh),l:0,r:0},cut)}
@@ -1791,7 +1794,7 @@ function buttons(){const st=BT;if(!st)return;
   if(hasWill('captain')){const c=st.cd.captain||0;mk('captain','Воля Капітана',()=>act('captain'),'will',st.busy||c>0,'',c)}
   // a fruit with rules of its own: its pictures, and under the name what the power would do right now
   const kt=st.fr&&st.fr.kit,ab=kt?FRU.powers(kt.id,st.pow):(poster.fruit&&poster.fruit.abilities)||[],mum=hushed(st);
-  ab.forEach((a,i)=>{if(!st.trial&&total<(+a.unlock||0))return;const id=a.id||ABIL[i];if(!id)return;const c=st.cd[id]||0;const b=mk(a.ico||id,kt?a.name.replace(/^(Ультимативна|Пробудження): /,''):a.name,()=>act(id),a.ult||c===99?'ab ult':'ab',st.busy||c>0||mum||!!kt&&!st.k,mum?'плід мовчить':kt?st.nopow?'немає зв\'язку':st.k?POW.hint(st,i):'':'',c);if(kt)b.title=a.about+'\n'+a.rule.map(q=>q[0]).join('. ')+'.';if(st.fb.s){b.classList.add('sty');b.style.setProperty('--sb',BRD[st.fb.s].c)}});
+  ab.forEach((a,i)=>{if(!st.trial&&total<(+a.unlock||0))return;const id=a.id||ABIL[i];if(!id)return;const c=st.cd[id]||0;const b=mk(a.ico||id,kt?a.name.replace(/^(Ультимативна|Пробудження): /,''):a.name,()=>act(id),a.ult||c===99?'ab ult':'ab',st.busy||c>0||mum||!!kt&&!st.k,mum?'плід мовчить':kt?st.nopow?'немає зв\'язку':st.k?POW.hint(st,i):'':st.om!=null?omHint(st,id):'',c);if(st.om>=OMN&&OMT[id]&&!b.disabled)b.classList.add('tru');if(kt)b.title=a.about+'\n'+a.rule.map(q=>q[0]).join('. ')+'.';if(st.fb.s){b.classList.add('sty');b.style.setProperty('--sb',BRD[st.fb.s].c)}});
   for(const q of BRT)if(q.k!=='p'&&(frk(st,q.id)||st.tryId===q.id)){const c=st.cd[q.id]||0,b=mk(q.i,q.n,()=>act(q.id),q.k==='f'?'br form':'br',st.busy||c>0||mum||(q.k==='f'&&!!st.fm),mum?'плід мовчить':q.k==='f'?'форма, 3 ходи':BRD[q.b].n,c);b.style.setProperty('--sb',BRD[q.b].c)}
   if(!st.dummy){const k=ARTS.reduce((s,a)=>s+((inv.items||{})[a.id]||0),0);mk('art','Артефакти',()=>{st.showArt=true;buttons()},'artb',st.busy||st.artUsed,st.artUsed?'вже цей хід':'×'+k);
     const cr=(world&&world.crew||[]).filter(c=>c.joined);if(cr.length){const c=st.cd.crew||0;mk('crew','Заклик команди',crewAssist,'crewb',st.busy||c>0,nm1(cr[st.crewI%cr.length]),c)}{const cb=comboFor();if(cb)mk('combo',CSTORY[cb.id].combo.n,doCombo,'crewb',st.busy||st.combo,'разом: '+nm1(cb),st.combo?99:0)}{const cu=crewUlt();if(cu)mk('ult',cu.a[0],doCrewUlt,'crewb ult',st.busy||st.cult,nm1(cu.c),st.cult?99:0)}}
@@ -1824,29 +1827,32 @@ async function act(id){
   const fi=st.k&&id!=='__none'?FRU.ID.indexOf(id):-1;if(st.k)POW.turn(st);if(st.hx)FOES.turn(st);const kb=fi<0?null:FRU.bend(st.K,fi,st.fb.s,1+.15*(st.fb.l-1)),kR=kb&&POW.pick(st,kb.R,fi);
   // y: what the main branch does to this power
   const y=id==='__none'?{}:kb?kb.y:styFx(st,id),hits=kR?!!kR.h:!SOFTID.has(id)||y.n>0;if(frk(st,'f4')){if(st.last&&st.last!==id)st.rh=Math.min(5,(st.rh||0)+1);else st.rh=0}st.last=id;
-  const mul=fbMul(st,id,fruit)*(y.m||1),pw=v=>Math.round(v*st.pow*mul),d=(f,w)=>q=>dmgE(pw(f()),w,q),H=(n,a,b,w)=>{const r=y.r||[a,b];return Array.from({length:y.n||n},()=>d(()=>R(r[0],r[1]),w))},
-    aN=x=>abName(id,x).replace(/^(Ультимативна|Пробудження): /,''),nm=x=>({name:aN(x),...(y.t?{sub:BRD[st.fb.s].t}:{})}),tell=t=>say(y.t?aN('')+'. '+y.t:frSay(id,t));
+  const tv=st.om>=OMN&&fi<0&&OMT[id]||null,mul=fbMul(st,id,fruit)*(y.m||1)*(tv&&tv.m||1),pw=v=>Math.round(v*st.pow*mul),d=(f,w)=>q=>dmgE(pw(f()),w,q),H=(n,a,b,w)=>{const r=y.r||[a,b];return Array.from({length:Math.round((y.n||n)*(tv&&tv.x||1))},()=>d(()=>R(r[0],r[1]),w))},
+    aN=x=>abName(id,x).replace(/^(Ультимативна|Пробудження): /,''),nm=x=>({name:aN(x),...(tv?{sub:'це вже не ілюзія',tru:1}:y.t?{sub:BRD[st.fb.s].t}:{})}),tell=t=>say(tv?aN('')+'! '+tv.t:y.t?aN('')+'. '+y.t:frSay(id,t));
   if(hits){st.nx=0;if(fruit)st.nf=0;if(!st.crit&&Math.random()<.06*frk(st,'p2')){st.crit=true;st.v.note('hero','Гаряча кров!','#ffb08a')}if(!st.crit&&Math.random()<(st.tr.cr||0)){st.crit=true;st.v.note('hero',st.tr.n+'!','#ffe27a')}}
   st.sum=0;if(y.brk&&st.armor>0){st.armor=0;y.broke=1}
+  // the foe believes: this time the power is no illusion
+  if(tv){st.om=0;st.omn=0;hud();say('Ворог вірить усьому, що бачить…');await show(st,'believe',{q:tv.q});if(BT!==st)return;omSync(st)}
   if(id==='basic')await wsBlow(st,y,d);
   if(id==='tech')await wsTech(st,y,d,nm);
   if(fi>=0){{const nn=aN('')+(kR.say?': '+(kR.jack?kR.say:low1(kR.say)):'');say(nn+(/[!?…]$/.test(nn)?' ':'! ')+(st.dummy?FRU.rule(st.K,kR,st.pow).map(q=>q[0]).join('. ')+'.':y.t||st.K.p[fi][1]))}await POW.use(st,fi,{R:kR,pw,nm:{...nm(''),...(kR.say?{sub:kR.say}:{})}});if(BT!==st)return}
   else{
-  if(id==='clone'){tell('Туманний подвійник! Копія виходить з туману, і ви вдвох б\'єте разом!');const n0=3+(fmLv()>=3?1:0)+(y.dn||0)+(st.tr.dn||0);await play(st,'clone',[d(()=>R(9,13)),d(()=>R(8,12))],{...nm('Туманний подвійник'),note:y.t?'':'Подвійник: '+n0+' '+plz(n0,'хід','ходи','ходів')});st.dbl={hp:y.dh||2,n:n0,m:y.dm||1,k:y.dk||1,aim:y.aim||.45,reg:y.reg||0}}
-  if(id==='veil'){tell('Вуаль порожнього моря! Ти зникаєш з очей ворога.');const h=y.heal?fbHeal(st,y.heal):0;await play(st,'veil',H(0,11,11),{...nm('Вуаль порожнього моря'),v:h});st.veil=2+(y.vl||0)+(frk(st,'c4')?1:0);st.vd=y.vd||0;st.vh=y.vh||0;st.crit=true}
+  if(id==='clone'){tell('Туманний подвійник! Копія виходить з туману, і ви вдвох б\'єте разом!');const n0=omLong()+(y.dn||0)+(st.tr.dn||0)+(tv?2:0);await play(st,'clone',[d(()=>R(9,13)),d(()=>R(8,12))],{...nm('Туманний подвійник'),note:y.t&&!tv?'':'Подвійник: '+n0+' '+plz(n0,'хід','ходи','ходів')});st.dbl={hp:y.dh||2,n:n0,m:y.dm||1,k:(y.dk||1)+(tv?1:0),aim:y.aim||.45,reg:y.reg||0};if(tv)await show(st,'truth','clone',{})}
+  if(id==='veil'){tell('Вуаль порожнього моря! Ти зникаєш з очей ворога.');const h=y.heal?fbHeal(st,y.heal):0;await play(st,'veil',H(0,11,11),{...nm('Вуаль порожнього моря'),v:h});st.veil=2+(y.vl||0)+(frk(st,'c4')?1:0);st.vd=y.vd||0;st.vh=y.vh||0;st.vr=tv?14:0;st.crit=true;omSync(st)}
   if(id==='swarm'){tell('Зграя двійників! П\'ятеро Корсарів атакують з усіх боків.');await play(st,'swarm',H(5,5,7),nm('Зграя двійників'))}
-  if(id==='step'){tell('Туманний крок! Ти розчиняєшся і з\'являєшся за спиною ворога.');await play(st,'step',H(1,25,30),{...nm('Туманний крок'),ring:1})}
-  if(id==='fata'){tell('Фата-моргана! Ворог бачить те, чого найбільше боїться.');await play(st,'fata',H(1,10,10),nm('Фата-моргана'));st.stun=2}
+  if(id==='step'){tell('Туманний крок! Ти розчиняєшся і з\'являєшся за спиною ворога.');await play(st,'step',H(1,25,30),{...nm('Туманний крок'),ring:1});if(tv&&st.sum>0&&alive(st)&&BT===st){const k=Math.round(st.sum*.6);await play(st,'step',[()=>takeE(k)],{scene:'truth'})}}
+  if(id==='fata'){tell('Фата-моргана! Ворог бачить те, чого найбільше боїться.');await play(st,'fata',H(1,10,10),nm('Фата-моргана'));if(tv&&alive(st)&&BT===st){let u=0;const own=()=>{if(u)return{t:'none'};u=1;const r=takeE(Math.round((R(st.dmin,st.dmax)+st.rage)*1.5));return{t:'own',v:r.v,say:'Сам себе!'}};await show(st,'foe',{t:'own',n:1,name:'',c:OMC,turn:1,hit:own});if(BT!==st)return;own()}st.stun=2;if(!tv)omUp(st)}
   if(id==='steel'){say('Удар Залізною Волею! '+WSD[st.ws].k+' від сили духу.');await play(st,'steel',[d(()=>R(18,24)*(1+.1*willLv('steel')),true)],{name:'Залізна Воля',ring:1})}
   if(id==='captain'){say('Воля Капітана! Повітря тремтить від твого погляду.');const weak=(+st.en.unlock||0)<total*(1/3+.06*willLv('captain'));
     await play(st,'captain',[weak&&!st.dummy?()=>{st.ehp=0;st.v.dead(1);hud();return{v:0,faint:1,dead:1}}:()=>{const r=dmgE(Math.round(15*st.pow*mul*(1+.15*willLv('captain'))),true);st.stun=Math.max(st.stun,willLv('captain')>=3?2:1);return r}],{name:'Воля Капітана'})}
-  if(id==='island'){tell('Пробудження: Острів-міраж! Туман стає цілим островом.');await play(st,'island',H(1,60,60),nm('Острів-міраж'))}
-  if(id==='mirror'){tell('Дзеркальна пастка! Довкола тебе виростають дзеркала з туману.');await play(st,'mirror',H(0,12,12),nm('Дзеркальна пастка'));st.mirror=Math.max(y.mt||1,frk(st,'c4')>1?2:1);st.mq={m:y.mm||1.2,d:y.md||0}}
-  if(id==='chains'){tell('Туманні кайдани! Ланцюги з серпанку сковують ворога: він б\'є слабше до кінця бою.');const sf=y.soft||.8;st.stun=Math.max(st.stun||0,1);st.bound=1;st.dmin=Math.round(st.dmin*sf);st.dmax=Math.round(st.dmax*sf);await play(st,'chains',H(1,8,8,true),nm('Туманні кайдани'))}
-  if(id==='glare'){tell('Сліпуче сяйво! Світло в тумані спалахує, як друге сонце.');await play(st,'glare',H(1,20,24,true),{...nm('Сліпуче сяйво'),ring:1});st.crit=true}
+  if(id==='island'){tell('Пробудження: Острів-міраж! Туман стає цілим островом.');await play(st,'island',H(1,60,60),nm('Острів-міраж'));st.omf=1;if(tv){st.stun=Math.max(st.stun||0,1);await show(st,'truth','island',{})}}
+  if(id==='mirror'){tell('Дзеркальна пастка! Довкола тебе виростають дзеркала з туману.');await play(st,'mirror',H(0,12,12),nm('Дзеркальна пастка'));st.mirror=Math.max(y.mt||1,frk(st,'c4')>1?2:1)+(tv?1:0);st.mq={m:(y.mm||1.2)+(tv?.4:0),d:y.md||0,tru:!!tv};omSync(st)}
+  if(id==='chains'){tell('Туманні кайдани! Ланцюги з серпанку сковують ворога: він б\'є слабше до кінця бою.');const sf=y.soft||.8;st.stun=Math.max(st.stun||0,tv?2:1);st.bound=1;st.dmin=Math.round(st.dmin*sf);st.dmax=Math.round(st.dmax*sf);await play(st,'chains',H(1,8,8,true),nm('Туманні кайдани'));if(tv){const a=st.armor>0;st.armor=0;hud();await show(st,'truth','chains',{brk:a})}}
+  if(id==='glare'){tell('Сліпуче сяйво! Світло в тумані спалахує, як друге сонце.');await play(st,'glare',H(1,20,24,true),{...nm('Сліпуче сяйво'),ring:1});st.crit=true;if(tv){st.omb=2;hud();omSync(st);await show(st,'truth','glare',{})}}
   if(id==='thousand'){tell('УЛЬТИМАТИВНА: Тисяча Корсарів! Море наповнюється твоїми двійниками.');await play(st,'thousand',H(10,6,8,true),nm('Тисяча Корсарів'));st.stun=Math.max(st.stun||0,1)}
-  if(id==='world'){tell('УЛЬТИМАТИВНА: Світ-Міраж! Усе довкола стає ілюзією, і тільки ти знаєш, що справжнє.');const h=Math.round(st.pmax*(y.wh||.3)),v=y.r?y.r[0]:70;await play(st,'world',[q=>{const r=dmgE(pw(v),true,q);st.php=Math.min(st.pmax,st.php+h);return r}],{...nm('Світ-Міраж'),heal:h});st.veil=3}
+  if(id==='world'){tell('УЛЬТИМАТИВНА: Світ-Міраж! Усе довкола стає ілюзією, і тільки ти знаєш, що справжнє.');const h=Math.round(st.pmax*Math.max(y.wh||.3,tv?.5:0)),v=y.r?y.r[0]:70;await play(st,'world',[q=>{const r=dmgE(pw(v),true,q);st.php=Math.min(st.pmax,st.php+h);return r}],{...nm('Світ-Міраж'),heal:h});st.veil=3;if(tv){cutCd(st,49);hud();await show(st,'truth','world',{})}}
   }
+  if(st.dummy&&st.om!=null&&OMT[id]&&!tv)omUp(st);
   if(bq&&id!=='__none')await fbMove(st,bq,d);
   if(BT!==st)return;
   if(alive(st)&&id!=='__none')await fbTail(st,id,y);if(id!=='__none'&&st.sum>0&&(st.tr.vamp||st.tr.burn||st.tr.stun))frAfter(st,fruit,st.sum);
@@ -1858,7 +1864,7 @@ async function act(id){
   hud();if(!st.dummy&&st.ehp<=0)return win();
   await foeBroke(st);if(BT!==st)return;
   await wait(st.v.three?120:350);let still=0;
-  if(st.free>0){st.free--;still=1;say(st.free?'Час стоїть. Ворог не встигає відповісти: зараз ще один твій хід.':'Час знову рушив.')}else if(!st.dummy||st.k&&POW.waits(st)){await enemyTurn();st.open=st.mss=0}else if(st.stun>0&&--st.stun<1)st.v.unstun();
+  if(st.free>0){st.free--;still=1;say(st.free?'Час стоїть. Ворог не встигає відповісти: зараз ще один твій хід.':'Час знову рушив.')}else if(!st.dummy||(st.k?POW.waits(st):st.om!=null&&(st.mirror>0||st.veil>0))){await enemyTurn();st.open=st.mss=0}else if(st.stun>0&&--st.stun<1)st.v.unstun();
   if(BT!==st)return;if(!st.dummy&&st.ehp<=0)return win();
   if(!still)await fbRound(st);if(BT!==st)return;if(!st.dummy&&st.ehp<=0)return win();
   if(!still&&st.k&&st.php>0){await POW.closing(st);if(BT!==st)return;if(!st.dummy&&st.ehp<=0)return win()}
@@ -1871,7 +1877,7 @@ async function act(id){
   if(st.php>0&&st.php<=Math.round(st.pmax*.2)&&!st.guard)await guardSave();
   if(st.php<=0&&st.en.war&&!st.revive){st.revive=1;const h=Math.round(st.pmax*.4);st.php=h;say('Ти падаєш за борт… але команда витягує тебе з води! Друге життя: +40% здоров\'я. Більше шансів не буде.');await show(st,'revive',{v:h});hud()}
   if(st.php<=0)return lose();
-  st.busy=false;hud();buttons();if(!st.dummy&&!st.over&&/^(Удар|Два постр|Твій хід|Час знову)/.test($('blog').textContent))say('Твій хід.');
+  st.busy=false;hud();buttons();if(st.omn&&!st.over){st.omn=0;say('Ворог повірив у твій міраж. Наступна здібність плоду стане справжньою!')}else if(!st.dummy&&!st.over&&/^(Удар|Два постр|Твій хід|Час знову)/.test($('blog').textContent))say('Твій хід.');
 }
 async function enemyTurn(){
   const st=BT,en=st.en;st.turnN++;const col=en.color||faceCol(faceOf(st.lk));
@@ -1900,7 +1906,7 @@ async function enemyTurn(){
     st.php=st.dummy?Math.max(Math.round(st.pmax*.35),st.php-d):st.php-d;return{t:q===2?'parry':'hit',v:d,raw,big:d>=st.pmax*.22,soft:q===1}};
   let t,unv=0;const see=en.mate&&Math.random()<mateSee(st),hitD=!see&&st.dbl&&!st.clone&&Math.random()<(st.dbl.aim||.45),kO=!see&&st.k?POW.out(st,rawOf,sn):null;let f,out=null;
   if(r.sf&&Math.random()<r.sf){t='own';f=()=>{const v=Math.min(rawOf(),Math.max(0,st.ehp-1));st.ehp-=v;say(en.name+' послизається на власній силі й гепається сам!');return{t,v,say:'Гуп!'}}}
-  else if(see){const k=st.k,kw=!!k&&(k.dg>0||!!k.own||!!k.trap);if(st.clone||st.veil||st.mirror||kw){st.v.note('foe','Розгадав!','#ffe27a');if(kw){if(k.dg>0)k.dg--;else if(k.own)k.own=0;else k.trap=null;POW.sync(st)}else if(st.clone)st.clone=0;else if(st.veil){st.veil--;if(!st.veil)unv=1}else st.mirror--}t='hit';f=q=>hitMe(q)}
+  else if(see){const k=st.k,kw=!!k&&(k.dg>0||!!k.own||!!k.trap);if(st.clone||st.veil||st.mirror||kw){st.v.note('foe','Розгадав!','#ffe27a');if(kw){if(k.dg>0)k.dg--;else if(k.own)k.own=0;else k.trap=null;POW.sync(st)}else if(st.clone)st.clone=0;else if(st.veil){st.veil--;if(!st.veil)unv=1}else st.mirror--;omDown(st,1)}t='hit';f=q=>hitMe(q)}
   else if(kO){t=kO.t;f=()=>kO.f()}
   else if(st.clone){t='clone';f=()=>{st.clone=0;say('Удар пройшов крізь '+frThru()+': це був двійник!');return{t,gone:1,say:'Промах'}}}
   else if(hitD){t='dbl';f=()=>{const D=st.dbl;D.hp--;const g=D.hp<=0;if(g)st.dbl=null;say(g?'Ворог розбив подвійника, ти цілий!':st.fr?'Ворог влучив у подвійника, але той тримається!':'Ворог влучив у подвійника, але туман знову зібрався!');return{t,gone:g,say:g?'Подвійник розвіявся':'Тримається!'}}}
@@ -1911,7 +1917,7 @@ async function enemyTurn(){
   // a shield stops one blow; what comes in a row needs a row of shields
   else if(st.shield>0&&!r.th){const b=Math.min(st.shield,n),all=b>=n;t=all?'block':'hit';f=q=>{st.shield=Math.max(0,st.shield-b-(r.sb||0));if(all){say(r.sb?'Удар відбито, але сила ворога трощить щити.':'Удар відбито! Щит тримає.');return{t,say:'Блок',raw:rawOf()}}const o=hitMe(q,(n-b)/n);say('Щит зупинив '+b+' '+plz(b,'удар','удари','ударів')+' з '+n+', решта пройшла.');return o}}
   else if(!sn&&st.dodge>0&&Math.random()<.5){t='miss';f=()=>{say('Ворог промахується!');return{t,say:'Промах'}}}
-  else if(st.mirror){t='mirror';f=()=>{st.mirror--;const mq=st.mq||{m:1.2,d:0},d=Math.round(rawOf()*mq.m);if(mq.d)addDbt(st,mq.d);const v=Math.min(d,Math.max(0,st.ehp-1));st.ehp=Math.max(1,st.ehp-d);say('Дзеркальна пастка! Ворог б\'є власне відображення і ранить сам себе.');return{t,v:d,say:'Відбито!'}}}
+  else if(st.mirror){t='mirror';f=()=>{st.mirror--;const mq=st.mq||{m:1.2,d:0},d=Math.round(rawOf()*mq.m);if(mq.d)addDbt(st,mq.d);const v=Math.min(d,Math.max(0,st.ehp-1));if(!st.dummy)st.ehp=Math.max(1,st.ehp-d);say('Дзеркальна пастка! Ворог б\'є власне відображення і ранить сам себе.');return{t,v:d,say:'Відбито!',left:st.mirror}}}
   else if(st.veil){t='veil';f=()=>{st.veil--;if(!st.veil)unv=1;say('Ворог б\'є в порожнечу: тебе не видно.');return{t,say:'Промах'}}}
   else{t='hit';f=q=>hitMe(q)}
   let done=0,fd=0;const hit=q=>{if(done||BT!==st)return{t:'none'};done=1;const o=out=f(q||0);hud();return o},fx=()=>{if(fd||!done||BT!==st)return;fd=1;if(mv){const w=FOES.land(st,mv,out);if(w)say(w)}hud()};
@@ -1933,10 +1939,10 @@ async function win(){
   const st=BT;st.busy=true;buttons();
   if(st.en.mech==='immortal'&&!st.revived){st.revived=1;st.v.dead(0);say(st.en.name+' падає… і встає знову. «Мене не можна вбити.» Безсмертя спрацювало один раз.');await show(st,'undying',{c:'#8fa8ff',say:'Мене не можна вбити.'});st.ehp=Math.round(st.emax*.4);hud();st.busy=false;buttons();return}
   if(st.en.waves&&(st.wave||0)<st.en.waves.length-1){
-    st.wave=(st.wave||0)+1;const w=st.en.waves[st.wave],last=st.wave===st.en.waves.length-1;st.en.name=w[0];st.en.title=w[1];st.emax=Math.round(st.sw?st.warBase*st.sw[st.wave]:(st.warBase||st.emax)*(1+.1*st.wave));st.ehp=st.emax;st.dmin+=1;st.dmax+=2;st.stun=0;st.bound=0;if(st.k)POW.swap(st);
+    st.wave=(st.wave||0)+1;const w=st.en.waves[st.wave],last=st.wave===st.en.waves.length-1;st.en.name=w[0];st.en.title=w[1];st.emax=Math.round(st.sw?st.warBase*st.sw[st.wave]:(st.warBase||st.emax)*(1+.1*st.wave));st.ehp=st.emax;st.dmin+=1;st.dmax+=2;st.stun=0;st.bound=0;if(st.k)POW.swap(st);if(st.om!=null){st.om=st.om>1?1:0;st.omb=st.omf=st.omn=0}
     st.php=Math.min(st.pmax,st.php+Math.round(st.pmax*(.35+.05*homeLv('dock'))));if(last)for(const k in st.cd)if(st.cd[k]>50)st.cd[k]=0;
     st.lk=waveLook(st.en,st.wave);say('Хвиля '+(st.wave+1)+' з '+st.en.waves.length+': '+w[0]+'! Команда підлатала тебе (+35% здоров\'я).'+(last?' Фінальна хвиля: друге дихання повертає всі здібності!':''));
-    await show(st,'swap',st.lk,{name:w[0],c:faceCol(st.lk.id)});if(BT!==st)return;if(st.k)POW.sync(st);foesUp(st);plates(st);$('bmode').textContent=(st.en.war?'ВЕЛИКА ВІЙНА':'ШТУРМ')+' · ХВИЛЯ '+(st.wave+1)+'/'+st.en.waves.length;hud();st.v.heal(Math.round(st.pmax*(.35+.05*homeLv('dock'))));if(last)st.v.title('ДРУГЕ ДИХАННЯ!','#9be3a4');await wait(700);await warWave(st);st.busy=false;buttons();return}
+    await show(st,'swap',st.lk,{name:w[0],c:faceCol(st.lk.id)});if(BT!==st)return;if(st.k)POW.sync(st);omSync(st);foesUp(st);plates(st);$('bmode').textContent=(st.en.war?'ВЕЛИКА ВІЙНА':'ШТУРМ')+' · ХВИЛЯ '+(st.wave+1)+'/'+st.en.waves.length;hud();st.v.heal(Math.round(st.pmax*(.35+.05*homeLv('dock'))));if(last)st.v.title('ДРУГЕ ДИХАННЯ!','#9be3a4');await wait(700);await warWave(st);st.busy=false;buttons();return}
   st.over=true;st.won=1;SND.battle(null);bondBattleXp();$('battle').classList.add('done');say(st.dummy?'Опудало переможене!':st.en.mate?'Перемога в дружньому бою!':st.final?st.en.siege?'Штурм вдався! Останнім прапор спустив ворог: '+st.en.name+'.':'Перемога! '+st.en.name+' переможений.':st.en.siege?'Навчальний штурм виграно. Трофеї звідси вже твої.':'Перемога у тренувальному бою! Щоб вона зарахувалася, пройди випробування: '+(st.en.how||''));$('battle').classList.add('busy');
   const saved=winSave(st);if(st.fm){st.fm=null;await show(st,'move','formEnd',{})}
   await show(st,'win',{sub:st.en.name});
@@ -2108,9 +2114,9 @@ function render(){
   $('hName').textContent=poster.epithet||poster.name||'Капітан';$('hRank').textContent=r;$('hBounty').textContent=fmt(Math.max(0,total));
   const fr=poster.fruit;$('fruit').hidden=!fr;$('ptag').textContent=fr&&fr.name?'Сила: '+fr.name:'';
   if(fr){$('frN').textContent=fr.name||'';$('frD').textContent=fr.desc||'';$('frW').textContent=fr.weakness?'Слабкість: '+fr.weakness:'';{const t=frTr(),e=$('frT');e.hidden=!t.n;e.textContent='';if(t.n)e.append(el('b',null,'Вдача: «'+t.n+'». '),t.t)}$('frType').textContent=(fr.type||'')+(fr.tier?' · '+fr.tier:'');
-    const kt=FRD()&&FRD().kit,fh=$('frH');if(fh){fh.textContent='';if(kt)fh.append(heartEl(kt.id))}
+    const kt=FRD()&&FRD().kit,fh=$('frH');if(fh){fh.textContent='';fh.append(kt?heartEl(kt.id):omHeart())}
     const fa=$('frA');fa.textContent='';
-    (kt?FRU.powers(kt.id,powM()):fr.abilities||[]).forEach((ab,i)=>{const open=total>=(+ab.unlock||0),li=el('li','ab'+(open?'':' lock')+(ab.ult?' ult':''));li.append(icEl(open?ab.ico||ab.id||ABIL[i]||'ult':'lock','big'));const d=el('div');d.append(el('b',null,ab.name||''),el('p',null,(kt?ab.about:ab.desc)||''));if(kt)d.append(rulEl(ab.rule));const bl=brLine(ab.id||ABIL[i]);if(bl)d.append(bl);
+    (kt?FRU.powers(kt.id,powM()):fr.abilities||[]).forEach((ab,i)=>{const open=total>=(+ab.unlock||0),li=el('li','ab'+(open?'':' lock')+(ab.ult?' ult':''));li.append(icEl(open?ab.ico||ab.id||ABIL[i]||'ult':'lock','big'));const d=el('div');d.append(el('b',null,ab.name||''),el('p',null,(kt?ab.about:ab.desc)||''));const ru=kt?ab.rule:omRule(ab.id||ABIL[i],powM());if(ru)d.append(rulEl(ru));const bl=brLine(ab.id||ABIL[i]);if(bl)d.append(bl);
       if(!open)d.append(el('span','k','Відкриється з нагородою '+fmt(+ab.unlock||0)),barEl(total/(+ab.unlock||1)*100));else{const bt=btn('mini','Показати в бою');bt.dataset.demo=i;d.append(bt)}li.append(d);fa.append(li)});renderFruitBook();startFruitArt()}renderPath();renderArms();
   const wl=(world&&world.will)||[],wo=$('willL');wo.textContent='';const WI={sense:'veil',steel:'steel',captain:'captain'};
   for(const wv of wl){const open=total>=(+wv.unlock||0),li=el('li','ab will'+(open?'':' lock'));li.append(icEl(WI[wv.id]||'ult','big'));const d=el('div');d.append(el('b',null,wv.name),el('p',null,wv.desc||''),el('span','k',open?'Пробуджено':'Пробудиться з нагородою '+fmt(+wv.unlock||0)),willTrainEl(wv.id));li.append(d);wo.append(li)}
@@ -2865,12 +2871,44 @@ const SOFTID=new Set(['veil','mirror','cocoon','counter','charge','fcalm','fpowe
 function fbSnap(o){const F=fbv(),b=o&&o.demo||fbMain();return{n:{...F.n},s:b||null,l:b?Math.max(1,styLv(b)):0}}
 const frk=(st,id)=>+(st.fb&&st.fb.n[id])||0,inForm=(st,id)=>!!st.fm&&st.fm.id===id,alive=st=>st.dummy||st.ehp>0;
 const styFx=(st,id)=>{const F=st.fb,f=F&&F.s&&STF[id]&&STF[id][F.s];return f?f(1+.15*(F.l-1)):{}};
+/* ================= Омана: what only the captain's own fruit can do ================= */
+// each time the foe strikes an illusion he believes a little more. at three he believes it all, and the next power of the fruit is no illusion any more
+// s: under the button, r: the rule, t: what the fight tells, q: what the foe cries, m: how much stronger, x: how many times more blows
+const OMN=3,OMR=4,OMC='#b48cff',OMT={
+ clone:{s:'двійник оживе',r:'двійник б\'є щоходу на раз більше й лишається на 2 ходи довше',t:'Двійник більше не з туману: б\'є на раз більше й лишається на 2 ходи довше.',q:'Їх двоє… справжніх?!'},
+ veil:{s:'порожнеча дасть здачі',r:'хто б\'є в порожнечу, дістає удар звідти',t:'Тепер порожнеча відповідає: хто вдарить у неї, дістане удар звідти.',q:'Тут хтось є… Ні, нікого!'},
+ mirror:{s:'поверне на удар більше',r:'відбиває на удар більше й повертає ще на 40% сили більше',t:'Дзеркала затверділи: відіб\'ють на удар більше й сильніше.',q:'Це… я? Справжній я?!'},
+ swarm:{s:'',r:'8 ударів замість 5',t:'Цього разу справжні всі до одного!',q:'Вони всі справжні?!',x:1.6},
+ step:{s:'удар із двох боків',r:'ще один удар з іншого боку, 60% сили першого',t:'Ти і тут, і там: удари прилітають із двох боків.',q:'Він позаду! Ні, попереду!'},
+ chains:{s:'2 ходи без ворога',r:'ворог губить 2 ходи замість одного, а його броня спадає',t:'Кайдани затверділи в залізо: ворог губить 2 ходи, а броня спадає.',q:'Вони… важкі!'},
+ fata:{s:'ворог ударить сам себе',r:'ворог з переляку б\'є сам себе',t:'Ворог кидається на свій найбільший страх. А то він сам.',q:'Ні… тільки не це!'},
+ glare:{s:'осліпить на 2 ходи',r:'2 ходи половина ударів ворога летить повз',t:'Друге сонце засліпило ворога: 2 ходи він б\'є навмання.',q:'Нічого… не бачу!'},
+ island:{s:'×1,4 і хід без ворога',r:'удар сильніший на 40%, і ворог губить хід',t:'Острів справжній: з портом, вулицями й вагою цілої гори.',q:'Звідки тут земля?!',m:1.4},
+ thousand:{s:'',r:'14 ударів замість 10',t:'Кожен із тисячі справжній!',q:'Ціла армія!',x:1.4},
+ world:{s:'усе готове знову',r:'лікує 50% здоров\'я, а решта здібностей одразу готова',t:'Увесь світ повірив: рани зникають, а здібності готові знову.',q:'Що з цього справжнє?!'}};
+const omLong=()=>3+(fmLv()>=3?1:0);
+// the rule of a power in numbers, for the page of the fruit
+function omRule(id,k){const n=v=>Math.round(v*k),r=(a,b)=>n(a)+'\u2060–\u2060'+n(b),any=['Дістає навіть стихійне тіло','y'],ring=['Влучна мить: до +20%','y'],crit=['Наступний удар критичний','y'],d=omLong();
+  const L={clone:[['Ви вдвох: 2 удари по '+r(8,13),'r'],['Двійник б\'є далі: '+d+' '+plz(d,'хід','ходи','ходів')+' по '+r(7,11),'r'],['Бере на себе майже половину ударів ворога, витримає 2','b']],veil:[['2 удари ворога в порожнечу','b'],crit],mirror:[['Повертає ворогові його удар: 120% сили','b']],swarm:[['5 ударів по '+r(5,7),'r']],step:[['Удар '+r(25,30),'r'],ring],
+    chains:[['Удар '+n(8),'r'],any,['Ворог губить хід','v'],['Ворог б\'є слабше на 20%: до кінця бою','v']],fata:[['Удар '+n(10),'r'],['Ворог губить 2 ходи','v'],['Омана +1','k']],glare:[['Удар '+r(20,24),'r'],any,ring,crit],island:[['Величезний удар '+n(60),'r'],['До кінця бою Омана росте щоходу','k']],
+    thousand:[['10 ударів по '+r(6,8),'r'],any,['Ворог губить хід','v']],world:[['Величезний удар '+n(70),'r'],any,['Лікує 30%','g'],['3 удари ворога в порожнечу','b']]}[id];
+  return L?[...L,['Повірив: '+OMT[id].r+(id==='veil'?': '+n(14):''),'tru']]:null}
+const omSays='Щоразу, як ворог б\'є не тебе, а ілюзію, Омана росте. На третій раз він повірить у все, що бачить, і наступна здібність плоду стане справжньою.';
+function omHeart(){const d=el('div','hrt'),t=el('div');d.style.setProperty('--hc','#8a5af0');d.append(icEl('veil'));t.append(el('b',null,'Омана'),el('p',null,omSays),el('p','mu',(fmLv()>=OMR?'Твій ранг майстерності':'З рангу майстерності')+' «'+fmName(OMR)+'»'+(fmLv()>=OMR?' уже допомагає: ':' ')+'бій починається з Омани 1.'));d.append(t);return d}
+// what stays on the stage: the lights that lead him astray, the solid mirrors, the blinded eyes
+const omSync=st=>{if(st.om!=null&&!st.k&&BT===st&&st.v&&st.v.sync)try{st.v.sync({id:'mirage',n:st.om,m:OMN,c:OMC,sc:[],trap:-1,pets:[],late:[],th:[],bl:st.omb>0,mr:st.mirror&&st.mq&&st.mq.tru?st.mirror:0,vr:st.veil>0&&!!st.vr})}catch(e){}};
+function omUp(st,n=1){if(st.om==null||BT!==st||!alive(st)||st.om>=OMN)return;st.om=Math.min(OMN,st.om+n);const f=st.om>=OMN;omSync(st);hud();if(f)st.omn=1;st.v.note('foe',f?'Повірив!':'Омана '+st.om+'/'+OMN,f?'#ffe27a':'#d9c4ff')}
+function omDown(st,n){if(st.om>0){st.om=Math.max(0,st.om-n);st.omn=0;omSync(st)}}
+// under the name of a power: what it does now, and what it would do for one who believes
+function omHint(st,id){const y=styFx(st,id),T=OMT[id],N=k=>Math.round((y.n||k)*(st.om>=OMN&&T&&T.x||1)),b=(k,w)=>{const q=N(k);return q+' '+plz(q,'удар','удари','ударів')+(w||'')};if(!T)return'';
+  if(st.om>=OMN)return T.s||b({swarm:5,thousand:10}[id]);
+  return{clone:'ви вдвох',veil:'2 удари в порожнечу',mirror:y.mt>1?'поверне 2 удари':'поверне удар',swarm:b(5),step:y.n>1?b(1):'удар зі спини',chains:'хід без ворога',fata:'2 ходи без ворога',glare:y.n>1?b(1,' і крит'):'удар і крит',island:y.n>1?b(1):'острів на голову',thousand:b(10),world:'удар і здоров\'я'}[id]}
 // how much stronger this blow is
 function fbMul(st,id,fruit){let m=(1+.05*frk(st,'p1'))*(1+.05*(st.dbt||0));if(st.rh)m*=1+.04*frk(st,'f4')*st.rh;if(st.php<st.pmax*.4)m*=1+.15*frk(st,'p6');if(inForm(st,'fpower'))m*=1.5;if(st.nx>1)m*=st.nx;const t=st.tr||{};if(fruit)m*=t.m||1;else if(id==='basic'||id==='tech')m*=t.ws||1;
   if(fruit){m*=1+.05*frk(st,'a1');if(st.nf>1)m*=st.nf;if(cdOf(st,id)===99)m*=1+.12*frk(st,'a6');if(st.ws==='staff')m*=1.15}return m}
 // how much of the foe's blow is left
 function fbSoft(st){let m=(1-.04*frk(st,'c2'))*(1-.06*(st.dbt||0));if(inForm(st,'fpower'))m*=.8;if(inForm(st,'fguard'))m*=.3;if(st.half)m*=.5;if(st.ctr>0)m*=.5;return m*((st.tr||{}).soft||1)}
-const fbMiss=st=>inForm(st,'fcalm')?.75:Math.min(st.mss?.75:.6,.06*frk(st,'c1')+.04*(st.dbt||0)+(st.ws==='harpoon'?.1:0)+((st.tr||{}).miss||0)+(st.mss?.5:0)),fbDodge=st=>.05*frk(st,'f1')+(inForm(st,'fflow')?.3:0);
+const fbMiss=st=>inForm(st,'fcalm')?.75:Math.min(st.mss?.75:.6,.06*frk(st,'c1')+.04*(st.dbt||0)+(st.ws==='harpoon'?.1:0)+((st.tr||{}).miss||0)+(st.mss?.5:0)+(st.omb>0?.5:0)),fbDodge=st=>.05*frk(st,'f1')+(inForm(st,'fflow')?.3:0);
 const addDbt=(st,n)=>{st.dbt=Math.min(5,(st.dbt||0)+n)},cutCd=(st,n)=>{for(const k in st.cd)if(st.cd[k]>0&&st.cd[k]<50)st.cd[k]=Math.max(0,st.cd[k]-n)};
 function fbHeal(st,p){const h=Math.min(st.pmax-st.php,Math.round(st.pmax*p*(st.en.mech==='drain'?.5:1)));if(h>0)st.php+=h;return Math.max(0,h)}
 // how long a power rests: a fruit with rules of its own has its own rest
@@ -2882,14 +2920,14 @@ async function fbTail(st,id,y){const o={};let N=[];if(y.dbt){addDbt(st,y.dbt);o.
   if(y.ex&&alive(st))N=Array.from({length:y.ex[0]},()=>()=>takeE(Math.round(y.ex[1]*st.pow)));if(frk(st,'a2')&&(BRI[id]||ABIL.includes(id)||NEWFAB.includes(id))){const h=fbHeal(st,.015*frk(st,'a2'));if(h){if(Object.keys(o).length||N.length)o.heal=(o.heal||0)+h;else st.v.heal(h)}}
   if(!N.length&&!Object.keys(o).length)return;if(y.q)o.q=1;hud();await play(st,'tail',N,o)}
 // the foe has struck or missed: the answer
-async function fbAnswer(st,r){if(!r||BT!==st)return;if(/^(miss|mist|veil|dodge|clone)$/.test(r.t)){const n=(frk(st,'c6')?1:0)+(r.t==='veil'?st.vd||0:0);if(n){addDbt(st,n);st.v.note('foe','Сумнів +'+n,'#8fc8ff')}if(frk(st,'c6')>1){const h=fbHeal(st,.03);if(h)st.v.heal(h)}
+async function fbAnswer(st,r){if(!r||BT!==st)return;if(/^(miss|mist|veil|clone|dbl|mirror)$/.test(r.t)){if(r.t==='veil'&&st.vr&&alive(st)){await play(st,'veil',[()=>takeE(Math.round(st.vr*st.pow))],{scene:'truth'});if(BT!==st)return}omUp(st)}if(/^(miss|mist|veil|dodge|clone)$/.test(r.t)){const n=(frk(st,'c6')?1:0)+(r.t==='veil'?st.vd||0:0);if(n){addDbt(st,n);st.v.note('foe','Сумнів +'+n,'#8fc8ff')}if(frk(st,'c6')>1){const h=fbHeal(st,.03);if(h)st.v.heal(h)}
     if(frk(st,'f6')){cutCd(st,1);if(frk(st,'f4'))st.rh=Math.min(5,(st.rh||0)+1);if(frk(st,'f6')>1)st.crit=true}hud();
     if(inForm(st,'fcalm')&&alive(st))await play(st,'ripo',[()=>takeE(Math.round(18*st.pow))],{c:'#3aa0ff',t:'Спокійно',br:'calm'})}
   else if(r.raw&&st.php>0&&alive(st)){const k=st.ctr>0?1.5:inForm(st,'fguard')?.8:0;if(k)await play(st,'ripo',[()=>takeE(Math.round(r.raw*k))],{c:'#4fc45a',t:'Тримай назад!',mv:'kick',br:'guard'})}
-  if(!st.veil)st.vd=st.vh=0}
+  if(!st.veil)st.vd=st.vh=st.vr=0;omSync(st)}
 const fbRegen=st=>((st.tr||{}).reg||0)+.015*frk(st,'g2')+(inForm(st,'fguard')?.08:0)+(st.dbl&&st.dbl.reg||0)+(st.veil&&st.vh||0);
 // the end of a round
-async function fbRound(st){if(st.ctr>0)st.ctr--;if(st.dbt>0)st.dbt--;
+async function fbRound(st){if(st.omb>0&&--st.omb<1)omSync(st);if(st.omf)omUp(st);if(st.ctr>0)st.ctr--;if(st.dbt>0)st.dbt--;
   if(st.dot&&alive(st)){st.v.note('foe','Плід росте','#e0a8ff');st.v.flat(takeE(Math.round(st.dot.v*st.pow)));if(--st.dot.n<=0)st.dot=null;await wait(320)}
   if(st.brn&&alive(st)&&BT===st){st.v.note('foe',st.tr.n||'Опік','#ffb07a');st.v.flat(takeE(Math.round(st.brn.v*st.pow)));if(--st.brn.n<=0)st.brn=null;await wait(320)}
   if(st.wnd&&alive(st)&&BT===st){st.v.note('foe','Рана','#ff9a7a');st.v.flat(takeE(Math.round(st.wnd.v*st.pow)));if(--st.wnd.n<=0)st.wnd=null;await wait(320)}
@@ -2921,6 +2959,7 @@ function fbReady(st,id){const i=FRU.ID.indexOf(id);if(i<0)return;const k=st.k,S=
   if(R.rep)k.last={i:3,R:st.K.p[3][4]};if(/"(hl|rg|rw|soak|vp|sap)"/.test(H)){k.hist=[st.pmax];st.php=Math.round(st.pmax*(R.wish?.45:.6))}}
 // after a move was shown on the dummy, show what it is for
 async function fbMore(st,id){if(BT!==st||st.over)return;if(st.k&&st.k.late.length){st.busy=true;buttons();say('Минає кілька ходів…');await wait(800);for(let j=0;j<6&&BT===st&&st.k.late.length;j++)await POW.closing(st);if(BT!==st)return;st.busy=false;hud();buttons();return}const rp=(c,t,br,mv)=>play(st,'ripo',[()=>takeE(Math.round(14*st.pow))],{c,t,br,mv});
+  if(st.om!=null&&OMT[id]){st.om=OMN;st.cd[id]=0;omSync(st);hud();buttons();return say('Опудало повірило в міраж! Натисни «'+abName(id,'').replace(/^(Ультимативна|Пробудження): /,'')+'» ще раз: тепер здібність справжня.')}
   if(id==='counter'||id==='fcalm'||id==='fguard'){st.busy=true;buttons();await wait(350);id==='fcalm'?await rp('#3aa0ff','Спокійно','calm'):await rp('#4fc45a','Тримай назад!','guard','kick');if(BT!==st)return;st.busy=false;buttons()}
   else if(id==='charge'||id==='fpower'||id==='fflow'||id==='fawake'){await wait(350);if(BT===st)await act('basic')}}
 /* ================= ways of fighting: nine weapons, each with its own blow, its trait and its crown technique ================= */
@@ -2954,7 +2993,7 @@ async function wsTech(st,y,d,nm){const w=st.ws,W=WSD[w],md=w==='harpoon'?3:w==='
   st.qx=0;if(BT!==st)return;if(w==='harpoon'){st.nx=Math.max(st.nx||0,1.5);st.mss=1}if(w==='staff'){y.sh=(y.sh||0)+1;y.cdr=(y.cdr||0)+1}if(o.v)st.php=Math.min(st.pmax,st.php+o.v);hud()}
 // in training any weapon can be tried on
 async function wsTry(id){const st=BT;if(!st||st.busy||st.over||!st.dummy)return;st.showWs=false;if(id===st.ws)return buttons();if(st.dbl){st.dbl=null;st.busy=true;buttons();await show(st,'dblGone');if(BT!==st)return;st.busy=false}
-  st.ws=id;st.amm=0;st.wnd=null;st.cd.tech=0;st.v.arm(id);if(st.k)POW.sync(st);SND.fx('swing');say(WSD[id].n+', '+WSD[id].s.toLowerCase()+'. '+WSD[id].t);hud();buttons()}
+  st.ws=id;st.amm=0;st.wnd=null;st.cd.tech=0;st.v.arm(id);if(st.k)POW.sync(st);omSync(st);SND.fx('swing');say(WSD[id].n+', '+WSD[id].s.toLowerCase()+'. '+WSD[id].t);hud();buttons()}
 /* ---- the screen ---- */
 const wsDemo=(act,id)=>openBattle({name:'Опудало',title:'для тренувань',dummy:true,unlock:0},{act,ws:id});
 let wsSel=null,wsPop=0;
