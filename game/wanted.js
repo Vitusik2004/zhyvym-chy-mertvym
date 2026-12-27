@@ -139,7 +139,7 @@ w_poshta:['wf',4200,'Відмовилася відкривати чужі лис
 w_pisok:['w',6800,'Затримав варту на три хвилини. Вони й досі тривають.','Годинникар Мить','Стереже пісок'],
 };
 // whose portraits lie in wp/
-const DRAWN=new Set('marta luka vereta yarema sonya orest taras illia zlata bruno nika arystarkh brovko damir1 irma gordiy shkval korvin brus lira valen sever felitsia khariton ulyana lilya petryk ostap myron zirka hanna zenon pantsyr tymko rybalka korabel miya mokh cat vyr nihto kraken w_zmii w_mlyny'.split(' '));
+const DRAWN=new Set('marta luka vereta yarema sonya orest taras illia zlata bruno nika arystarkh brovko damir1 irma gordiy damir2 shkval mor damir3 tidvar korvin brus lira valen sever felitsia khariton ulyana lilya petryk ostap myron zirka hanna zenon pantsyr tymko rybalka korabel miya mokh cat vyr nihto kraken w_zmii w_mlyny'.split(' '));
 const CSS=`
 button.wp:focus-visible{outline:4px solid var(--gold);outline-offset:3px}.wp.dim{opacity:.94}
 .lead.wleft{margin:18px 0 0;text-align:center}
