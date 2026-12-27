@@ -148,9 +148,9 @@ button.wp:focus-visible{outline:4px solid var(--gold);outline-offset:3px}.wp.dim
 .wbig .poster{padding-bottom:16px;max-width:min(470px,calc((100dvh - 470px)*1.25));min-width:min(310px,100%)}
 .wbig .photo{cursor:default}.wbig .photo img{object-position:50% 30%}
 .wbig .photo .face{position:absolute;inset:0;--fc:#dcbd7a!important}
-.wbig h2.nm{font:400 clamp(28px,8vw,44px)/1.08 "Ruslan Display",serif;margin:9px 0 0;overflow-wrap:anywhere;color:inherit}
+.wbig h2.nm{font:400 clamp(28px,8vw,44px)/1.08 "Ruslan Display",serif;margin:9px 0 0;overflow-wrap:anywhere;text-wrap:balance;color:inherit}
 .wbig .bounty{font-size:clamp(28px,8.6vw,46px);margin:5px 0 2px}
-.wfor{font:italic 400 17px/1.35 "Old Standard TT",serif;margin:10px 4px 0}
+.wfor{font:italic 400 17px/1.35 "Old Standard TT",serif;margin:10px 4px 0;text-wrap:balance}
 .wsm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:12px;padding-top:9px;border-top:2px solid #7a4a1c66;text-align:left}
 .wsm p{font:400 12.5px/1.3 "Old Standard TT",serif;color:#5b3a17}.wsm b{font:400 19px/1.02 "Ruslan Display",serif;text-align:right;white-space:pre-line}
 .wph{position:relative}.wbig .stamp{animation:none;top:auto;bottom:18px;right:-12px;z-index:2}
@@ -168,7 +168,7 @@ function ui(H){const{el,btn,icEl,faceEl,fmt}=H,st=document.createElement('style'
  const cut=n=>{const m=/^(.*?)\s*«(.+?)»[,\s]*(.*)$/.exec(n||'');if(!m)return[n||'',''];return[/^[А-ЯІЇЄҐ][а-яіїєґ']+$/.test(m[3])?m[1]+' '+m[3]:m[1],m[2]]};
  const isle=id=>(world().islands||[]).find(s=>s.boss&&H.bossId(s.boss)===id),war=id=>typeof(D[id]||[])[5]==='string'?H.war(D[id][5]):null,sumT=n=>n<0?'? ? ?':fmt(n);
  function info(id){const d=D[id];if(!d)return null;const k=d[0][0],o=find(id),n=o||d[3]?null:npc(id),b=k==='b'?isle(id):null,full=d[3]||(o?o.name:n?n.q.name:''),[name,nick]=cut(full),crew=o&&(world().crew||[]).includes(o),far=o&&!crew&&H.total<(+o.unlock||0);
-  let who=d[4]||(o?(o.role||o.title||''):n?(n.q.who?n.q.who[0].toUpperCase()+n.q.who.slice(1):'')+' · '+n.s.name:'');if(b)who='Ворог острова '+b.name;if(k==='r'&&o)who=(o.title||'').replace(/^Морський [Пп]атруль\s*·\s*/,'')||'Морський Патруль';who=who&&who[0].toUpperCase()+who.slice(1);
+  let who=d[4]||(o?(o.role||o.title||''):n?(n.q.who?n.q.who[0].toUpperCase()+n.q.who.slice(1):'')+' · '+n.s.name:'');if(b)who='Ворог острова '+b.name;if(k==='r'&&o)who=(o.title||'').replace(/^Морський [Пп]атруль\s*·\s*/,'')||'Морський Патруль';who=who&&(who[0].toUpperCase()+who.slice(1)).replace(/ (I+)$/,'\u00a0$1');
   const sum=crew?Math.max(1e4,H.total*(+o.share||.03)):o?+o.bounty||0:d[1],fr=o&&!far&&(crew?o.joined&&H.crewFruit(o):o.fruit),foe=o&&(H.relOf(H.relKey(id))||{}).v<0,W=war(id),won=o&&!crew?o.defeated:b?b.boss.defeated:W?(H.inv.wars||{})[W.id]:0;
   return{id,k,full,name,nick,who,sum:Math.round(sum),why:d[2],fruit:fr?fr.name:'',stamp:won?(o&&o.ally&&!foe?'СОЮЗНИК':'ПЕРЕМОЖЕНО'):''}}
  const alive=id=>{const k=kind(id)[0],s=sex(id);return(D[id]||[])[6]||(k==='k'?'ПОВЕРНУТИ ДО ВЕЧЕРІ':k==='l'||k==='w'?s==='f'?'ЛИШЕ ЖИВОЮ':'ЛИШЕ ЖИВИМ':s==='f'?'ЖИВОЮ ЧИ МЕРТВОЮ':s==='m'?'ЖИВИМИ ЧИ МЕРТВИМИ':'ЖИВИМ ЧИ МЕРТВИМ')};
@@ -179,7 +179,7 @@ function ui(H){const{el,btn,icEl,faceEl,fmt}=H,st=document.createElement('style'
  // every sheet is folded and stained in its own way
  const old=id=>{const h=H.hashS('w'+id),e=el('i','wold');e.setAttribute('aria-hidden','true');[['sx',12+h%76],['sy',8+(h>>>7)%84],['fx',40+(h>>>13)%20],['fy',44+(h>>>18)%16]].forEach(([k,v])=>e.style.setProperty('--'+k,v+'%'));return e};
  function card(q,list){const d=el('button','wp');d.type='button';d.setAttribute('aria-label','Плакат: '+q.full);const f=frame(el('span','wf ph2'),q.id),how=alive(q.id);
-  d.append(el('span','wh','РОЗШУК'),el('span','wa'+(how.length>17?' s':''),how),f,el('span','wn',q.full),el('span','wb',sumT(q.sum)+' беллі'));if(q.who)d.append(el('span','ws',q.who));d.append(H.foot(q.k==='r'));if(q.stamp)d.append(el('span','wst',q.stamp));d.append(old(q.id));d.addEventListener('click',()=>open(q.id,list));return d}
+  d.append(el('span','wh','РОЗШУК'),el('span','wa'+(how.length>17?' s':''),how),f,H.bits('wn',q.full),el('span','wb',sumT(q.sum)+' беллі'));if(q.who)d.append(H.bits('ws',q.who));d.append(H.foot(q.k==='r'));if(q.stamp)d.append(el('span','wst',q.stamp));d.append(old(q.id));d.addEventListener('click',()=>open(q.id,list));return d}
  // whom the captain already knows, group by group
  function groups(){const w=world(),t=H.total,R=H.reach(),P=w.islands&&w.islands.length?H.pos().c:-1,isl=w.islands||[],ix=id=>isl.findIndex(s=>s.id===id),ok=id=>has(id)&&info(id),patrol=r=>r.rank==='admiral'||kind(r.id)[0]==='r';
   const g=[],add=(k,n,h,s,L)=>{L=L.filter(ok);if(L.length)g.push({k,n,h,s,L:L.map(info)})};
@@ -210,5 +210,5 @@ function ui(H){const{el,btn,icEl,faceEl,fmt}=H,st=document.createElement('style'
   const f=el('div','wsm'),pir=q.k==='r';f.append(el('p',null,pir?'Хто зустріне, хай пливе в інший бік і попередить решту. Нагороду зібрано по монеті, тому видамо теж монетами.':q.k==='p'||q.k==='b'?'Хто бачив, хай сповістить найближчий форт. За зламані щогли, розбиті серця й утрачені капелюхи Патруль не відповідає.':'Не лякати й не ображати. Про зустріч сповістити найближчий форт і, якщо можна, передати вітання.'),el('b',null,pir?'Вільне\nБратство':'Морський\nПатруль'));p.append(f,old(q.id));
   b.append(p);if(list.length>1){const n=el('div','wnav');n.append(btn('mini','Назад',()=>step(-1)),el('span',null,(at+1)+' з '+list.length),btn('mini','Далі',()=>step(1)));b.append(n)}O.append(x,b)}
  addEventListener('keydown',e=>{if(!O||O.hidden)return;if(e.key==='Escape'){e.stopImmediatePropagation();close()}else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)},true);
- return{board,open,has,info,close,D}}
+ return{board,open,has,info,close,card,D}}
 return{ui,D}})();
