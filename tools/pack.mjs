@@ -6,7 +6,7 @@ const O=opts(process.argv.slice(2)),out=path.resolve(ROOT,O.val('--out')||'.pack
 const last=V.log[V.log.length-1],cmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0};
 let v=packNum(last.v);if(/^\d+\.\d+\.\d+$/.test(after)&&cmp(after,v)>=0){const p=after.split('.').map(Number);p[2]++;v=p.join('.')}
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(path.join(out,'game'),{recursive:true});const w=(f,t)=>{fs.mkdirSync(path.dirname(path.join(out,f)),{recursive:true});fs.writeFileSync(path.join(out,f),t)};
-for(const f of gameFiles())if(/^[\w-]+\.js$/.test(f)&&f!=='board.js')w('game/'+f,fs.readFileSync(path.join(GAME,f)));
+for(const f of gameFiles())if(/^(wp\/)?[\w-]+\.js$/.test(f)&&f!=='board.js')w('game/'+f,fs.readFileSync(path.join(GAME,f)));
 // pictures go as text, because a page may take scripts from here but not pictures; each one only with the last version that changed it
 const pics=[],done=new Set();for(const L of[...V.log].reverse()){if(L.files==='all')break;const F=L.files.filter(f=>/\.(webp|png|jpg)$/.test(f)&&!done.has(f)&&fs.existsSync(path.join(GAME,f)));if(!F.length)continue;for(const f of F)done.add(f);const n=packNum(L.v);pics.push(n);w('pics/'+n+'.js',F.map(f=>`GAME.put(${JSON.stringify(f)},${JSON.stringify(fs.readFileSync(path.join(GAME,f)).toString('base64'))});`).join('\n')+'\n')}
 w('now.js',`window.NOW=${JSON.stringify({v,game:last.v,note:last.note,pics:pics.reverse()})};\n`);w('board.js',board());for(const[f,t]of faces())w(f,t);
