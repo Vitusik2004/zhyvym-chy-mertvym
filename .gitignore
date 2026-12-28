@@ -6,3 +6,4 @@ game/board.js
 game/faces/
 answer.txt
 node_modules/
+__pycache__/
