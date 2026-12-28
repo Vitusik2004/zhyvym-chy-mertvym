@@ -10,7 +10,7 @@ import base64,io,json,os,re,sys,time,zlib
 import numpy as np
 from PIL import Image,ImageDraw
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dirname(HERE));P=os.path.join(ROOT,'game','p','');OUT=os.path.join(ROOT,'.sync','portraits','');W,H=1024,896
-sys.path.insert(0,HERE)
+sys.path.insert(0,HERE);sys.dont_write_bytecode=True
 from who import A
 STYLE='anime screencap, 1990s (style), retro artstyle, bold black outlines, flat cel shading, anime coloring, vivid colors, masterpiece, high score, great score, absurdres, safe'
 NOT='lowres, bad anatomy, bad hands, text, error, extra digits, fewer digits, cropped head, worst quality, low quality, low score, bad score, signature, watermark, username, blurry, 3d, realistic, photo, chibi, nude, cleavage, border, frame, suggestive'
