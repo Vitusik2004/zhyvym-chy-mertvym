@@ -169,7 +169,7 @@ function ui(H){const{el,btn,icEl,faceEl,fmt}=H,st=document.createElement('style'
  const isle=id=>(world().islands||[]).find(s=>s.boss&&H.bossId(s.boss)===id),war=id=>typeof(D[id]||[])[5]==='string'?H.war(D[id][5]):null,sumT=n=>n<0?'? ? ?':fmt(n);
  function info(id){const d=D[id];if(!d)return null;const k=d[0][0],o=find(id),n=o||d[3]?null:npc(id),b=k==='b'?isle(id):null,full=d[3]||(o?o.name:n?n.q.name:''),[name,nick]=cut(full),crew=o&&(world().crew||[]).includes(o),far=o&&!crew&&H.total<(+o.unlock||0);
   let who=d[4]||(o?(o.role||o.title||''):n?(n.q.who?n.q.who[0].toUpperCase()+n.q.who.slice(1):'')+' · '+n.s.name:'');if(b)who='Ворог острова '+b.name;if(k==='r'&&o)who=(o.title||'').replace(/^Морський [Пп]атруль\s*·\s*/,'')||'Морський Патруль';who=who&&(who[0].toUpperCase()+who.slice(1)).replace(/ (I+)$/,'\u00a0$1');
-  const sum=crew?Math.max(1e4,H.total*(+o.share||.03)):o?+o.bounty||0:d[1],fr=o&&!far&&(crew?o.joined&&H.crewFruit(o):o.fruit),foe=o&&(H.relOf(H.relKey(id))||{}).v<0,W=war(id),won=o&&!crew?o.defeated:b?b.boss.defeated:W?(H.inv.wars||{})[W.id]:0;
+  const sum=crew?H.mateSum(o):o?+o.bounty||0:d[1],fr=o&&!far&&(crew?o.joined&&H.crewFruit(o):o.fruit),foe=o&&(H.relOf(H.relKey(id))||{}).v<0,W=war(id),won=o&&!crew?o.defeated:b?b.boss.defeated:W?(H.inv.wars||{})[W.id]:0;
   return{id,k,full,name,nick,who,sum:Math.round(sum),why:d[2],fruit:fr?fr.name:'',stamp:won?(o&&o.ally&&!foe?'СОЮЗНИК':'ПЕРЕМОЖЕНО'):''}}
  const alive=id=>{const k=kind(id)[0],s=sex(id);return(D[id]||[])[6]||(k==='k'?'ПОВЕРНУТИ ДО ВЕЧЕРІ':k==='l'||k==='w'?s==='f'?'ЛИШЕ ЖИВОЮ':'ЛИШЕ ЖИВИМ':s==='f'?'ЖИВОЮ ЧИ МЕРТВОЮ':s==='m'?'ЖИВИМИ ЧИ МЕРТВИМИ':'ЖИВИМ ЧИ МЕРТВИМ')};
  // puts the drawn portrait into a frame; when it cannot be had, or is slow to come, the frame shows the person as in the game
@@ -183,7 +183,7 @@ function ui(H){const{el,btn,icEl,faceEl,fmt}=H,st=document.createElement('style'
  // whom the captain already knows, group by group
  function groups(){const w=world(),t=H.total,R=H.reach(),P=w.islands&&w.islands.length?H.pos().c:-1,isl=w.islands||[],ix=id=>isl.findIndex(s=>s.id===id),ok=id=>has(id)&&info(id),patrol=r=>r.rank==='admiral'||kind(r.id)[0]==='r';
   const g=[],add=(k,n,h,s,L)=>{L=L.filter(ok);if(L.length)g.push({k,n,h,s,L:L.map(info)})};
-  add('sea','Море','Плакати цього моря','Усі, за чиї голови Патруль обіцяє беллі. Нагорода команди росте разом із твоєю. Торкнися плаката, щоб роздивитися.',[...(w.crew||[]).filter(c=>c.joined),...(w.rivals||[]).filter(r=>t>=(+r.unlock||0)&&!patrol(r)),...(w.crowns||[]).filter(k=>t>=(+k.unlock||0)),...(w.crew||[]).filter(c=>!c.joined&&ix(c.island)>=0&&ix(c.island)<=P)].map(x=>x.id));
+  add('sea','Море','Плакати цього моря','Усі, за чиї голови Патруль обіцяє беллі. Нагорода друзів росте разом із твоєю і від дружби з тобою. Торкнися плаката, щоб роздивитися.',[...(w.crew||[]).filter(c=>c.joined),...(w.rivals||[]).filter(r=>t>=(+r.unlock||0)&&!patrol(r)),...(w.crowns||[]).filter(k=>t>=(+k.unlock||0)),...(w.crew||[]).filter(c=>!c.joined&&ix(c.island)>=0&&ix(c.island)<=P)].map(x=>x.id));
   const own=Object.keys(D).filter(id=>typeof D[id][5]==='number'&&kind(id)[0]!=='b'&&(R>=D[id][5]&&(D[id][5]!==330e6||kind(id)[0]==='r'||H.inv.deep)));
   add('law','Патруль','Кого розшукують пірати','Вільне Братство теж має фарбу, папір і довгу пам\'ять.',[...(w.rivals||[]).filter(r=>t>=(+r.unlock||0)&&patrol(r)).map(r=>r.id),...own.filter(id=>kind(id)[0]==='r')]);
   const men=[];isl.forEach((s,i)=>{if(i<=P)for(const q of s.npcs||[])men.push(H.npcLook(q.name))});
