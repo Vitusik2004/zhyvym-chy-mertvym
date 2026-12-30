@@ -98,7 +98,7 @@ async function after(st,fruit,sum){const k=st.k,S=st.K.rs;if(!k)return;
 function turn(st){const k=st.k;if(!k)return;k.hist.push(st.php);if(k.hist.length>7)k.hist.shift()}
 /* ---- the turn of the foe ---- */
 // does he lose it?
-function skip(st){const k=st.k,en=st.en;if(!k)return null;const can=!(en.mate&&st.imm>0);
+function skip(st){const k=st.k,en=st.en;if(!k)return null;const can=!(st.imm>0);
   if(k.asleep){if(k.nap>0&&can){k.nap--;return{k:'nap',t:'Хр-р-р…',say:en.name+' солодко спить і губить хід.'}}k.asleep=k.nap=0;note(st,'foe',can?'Прокинувся!':'Вистояв!','#ffe27a');sync(st)}
   if(k.slo>0){k.sk=k.sk?0:1;if(k.sk){k.slo--;if(can)return{k:'slo',t:'Пово-о-олі…',say:en.name+' ледве рухається й губить хід.'};note(st,'foe','Вистояв!','#ffe27a')}}
   return null}

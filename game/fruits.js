@@ -122,7 +122,7 @@ return{F,ID,UN,ODDS,roll,list:Object.values(F)}})();
    later   pet:{t turns, …rule, n name} · late:{t, …rule, n} · trap:{b how much of the blow is stopped, ret how much returns, …rule} · th:{t, h, add} the same for every blow */
 const KT={},kit=(id,o)=>{KT[id]=o};
 
-kit('slipper',{rs:{n:'Капці в небі',g:['капець у небі','капці в небі','капців у небі'],all:'усі капці з неба',per:'за кожен капець у небі',c:'#e0586f',m:6,s:'p',one:[9,11],t:"Кинуті капці кружляють над палубою. Наприкінці кожного ходу один падає ворогові на голову: {9,11} шкоди."},
+kit('slipper',{rs:{n:'Капці в небі',g:['капець у небі','капці в небі','капців у небі'],all:'усі капці з неба',per:'за кожен капець у небі',c:'#e0586f',m:6,s:'p',one:[12,14],t:"Кинуті капці кружляють над палубою. Наприкінці кожного ходу один падає ворогові на голову: {12,14} шкоди."},
  fld:{add:1,t:'щоходу в небо злітає ще один капець'},
  p:[["Капець-бумеранг","Кидаєш капець. Він ляскає ворога, робить коло над щоглою й не поспішає повертатися.",'slip',2,{h:[1,11,14],add:2},'toss p=slipper s=.62 back=1'],
  ["Тихе човгання","Човгаєш так тихо, що ворог б'є туди, де ти був хвилину тому.",'steps',4,{dg:1,cr:1,add:1},'sneak p=slipper'],
@@ -137,7 +137,7 @@ kit('slipper',{rs:{n:'Капці в небі',g:['капець у небі','к�
  ["Ультимативна: Світ без правого капця","На одну мить у цілому світі лишаються тільки ліві. Ніхто не може зробити й кроку, крім тебе.",'world',99,{fr:3,hl:.25,cr:1,add:3},'realm k=still p=slipper']],
  sea:["Подвійник у капцях","Тихе човгання","Крок у чужому капці","Бабусин погляд","Острів Загублених Капців"]});
 
-kit('soup',{rs:{n:'Навар',g:'навару',all:'увесь навар',per:'за кожен навар',c:'#e08a3a',m:5,s:'p',hl:.008,t:"Казанок стоїть біля тебе. Поки він повний, щоходу повертає здоров'я: що густіший навар, то більше. А можна вилити все на ворога."},
+kit('soup',{rs:{n:'Навар',g:'навару',all:'увесь навар',per:'за кожен навар',c:'#e08a3a',m:5,s:'p',hl:.006,t:"Казанок стоїть біля тебе. Поки він повний, щоходу повертає здоров'я: що густіший навар, то більше. А можна вилити все на ворога."},
  fld:{add:1,t:'казан сам наповнюється: щоходу +1 навару'},
  p:[["Казанок на вогні","Ставиш казанок просто на палубу. Перша порція, як завжди, збігає ворогові на чоботи.",'pot',2,{h:[1,13,16],add:2},'pet p=pot by=splash'],
  ["Миска для ворога","Наливаєш і ворогові. Він знає, що це пастка, але пахне надто добре.",'bowl',4,{st:1,hl:.06,add:1},'serve p=bowl'],
@@ -167,7 +167,7 @@ kit('tickle',{rs:{n:'Сміх',g:'сміху',all:'увесь сміх',per:'з�
  ["Ультимативна: Світ, що сміється","Цілий світ вибухає сміхом, і на мить ніхто не пам'ятає, навіщо воював.",'world',99,{h:[1,54,58],w:1,st:2,hl:.2,wk:[.2,99]},'realm k=laugh p=mask']],
  sea:["Двійник-лоскотун","Хихотіння за спиною","Навшпиньки","Найсмішніший спогад","Острів Сміху"]});
 
-kit('bubble',{rs:{n:'Бульбашки',g:['бульбашка','бульбашки','бульбашок'],all:'усі бульбашки',per:'за кожну бульбашку',c:'#8fd8f0',m:5,s:'p',def:.06,pop:[6,8],t:"Бульбашки плавають довкола тебе. Кожна послаблює удар ворога на 6%, а після удару одна лускає йому в обличчя: {6,8} шкоди."},
+kit('bubble',{rs:{n:'Бульбашки',g:['бульбашка','бульбашки','бульбашок'],all:'усі бульбашки',per:'за кожну бульбашку',c:'#8fd8f0',m:5,s:'p',def:.05,pop:[6,8],t:"Бульбашки плавають довкола тебе. Кожна послаблює удар ворога на 5%, а після удару одна лускає йому в обличчя: {6,8} шкоди."},
  fld:{add:1,t:'з піни щоходу виринає нова бульбашка'},
  p:[["Оберемок бульбашок","Видуваєш цілий оберемок. Одна летить уперед, решта лишаються з тобою.",'bubbles',3,{h:[1,8,11],add:3},'blow p=bubble'],
  ["Мильна купіль","Посеред бою наливаєш ванну. Піна змиває втому, поразки й усе липке.",'bath',4,{hl:.13,add:1,wash:1},'feed p=tub how=bath'],
@@ -184,10 +184,10 @@ kit('bubble',{rs:{n:'Бульбашки',g:['бульбашка','бульбаш
 
 kit('confetti',{rs:{n:'Настрій',g:'настрою',all:'увесь настрій',per:'за кожен настрій',c:'#ffc22e',m:3,s:'p',jack:1,t:"Кожне свято піднімає настрій. На третьому наступна коробка-сюрприз обов'язково ховає головний приз."},
  fld:{lot:[[{h:[1,8,13]},'Хлопавка'],[{hl:.06},'Шматок торта'],[{cr:1},'Щасливий квиток']],t:'щоходу острів дарує маленький сюрприз'},
- p:[["Коробка-сюрприз","Ніхто не знає, що всередині. Ти теж. Відкривати цікаво щоразу.",'box',2,{lot:[[{h:[1,25,29]},'Кулак на пружині'],[{h:[1,8,10],hl:.16},'Шматок торта'],[{h:[2,12,14]},'Подвійна хлопавка'],[{h:[1,10,12],sh:1},'Святковий щит'],[{h:[1,8,10],st:1},'Оглушливий свисток'],[{h:[1,14,16],cr:1,cdr:1},'Щасливий квиток']],jk:[{h:[1,32,36],hl:.15,sh:1},'ГОЛОВНИЙ ПРИЗ'],add:1},'box p=gift'],
+ p:[["Коробка-сюрприз","Ніхто не знає, що всередині. Ти теж. Відкривати цікаво щоразу.",'box',2,{lot:[[{h:[1,31,35]},'Кулак на пружині'],[{h:[1,8,10],hl:.16},'Шматок торта'],[{h:[2,15,17]},'Подвійна хлопавка'],[{h:[1,10,12],sh:1},'Святковий щит'],[{h:[1,8,10],st:1},'Оглушливий свисток'],[{h:[1,14,16],cr:1,cdr:1},'Щасливий квиток']],jk:[{h:[1,32,36],hl:.15,sh:1},'ГОЛОВНИЙ ПРИЗ'],add:1},'box p=gift'],
  ["Завіса серпантину","Серпантин летить так густо, що ворог намотує його на себе й шукає вихід.",'streamer',4,{h:[1,6,8],bl:[.5,2],add:1},'wrap c=#ff4f6e k=ribbon n=4'],
  ["Подарунок від щирого серця","Гарна коробка з бантом. Ворог розгортає її власним ударом, а дарма.",'gift',4,{trap:{b:.5,h:[1,20,24]}},'guard p=gift s=.9'],
- ["П'ять хлопавок","Дві зовсім тихі, дві голосні й одна така, що в порту вилітають шибки. Яка де, невідомо.",'popper',3,{h:[5,2,10],add:1},'volley p=popper form=ground s=.6'],
+ ["П'ять хлопавок","Дві зовсім тихі, дві голосні й одна така, що в порту вилітають шибки. Яка де, невідомо.",'popper',3,{h:[5,3,11],add:1},'volley p=popper form=ground s=.6'],
  ["Вихід із торта","Ворогові везуть торт на п'ять поверхів. Він простягає руку по вишеньку, а там ти.",'cake',3,{h:[1,20,28],hl:.05},'blink p=cake mv=over'],
  ["Гра в стільці","Музика стихає. Стілець один, і на ньому вже сидиш ти.",'chair',5,{lot:[[{st:2},'Ворог лишився без стільця'],[{h:[1,16,20],st:1},'Стілець під ним підламався']],add:1},'chairs p=chair'],
  ["Забутий день народження","Ворог бачить свято, якого для нього ніхто ніколи не влаштовував, і плаче.",'candles',5,{st:1,wk:[.35,4]},'gaze p=cake c=#fff0c0'],
@@ -257,7 +257,7 @@ kit('vine',{rs:{n:'Пагони',g:['пагін','пагони','пагонів'
  ["Ультимативна: Світ, що зацвів","Усе, до чого ти торкаєшся, зацвітає: скелі, щогли, якорі. Ворогові теж личить вінок.",'world',99,{h:[1,46,50],w:1,hl:.5,st:1,rg:[.04,99]},'realm k=bloom p=flower']],
  sea:["Плавучий садок","Зелена завіса","Стрибок на ліані","Сад, якого немає","Висячі Сади"]});
 
-kit('honey',{rs:{n:'Мед',g:'меду',all:'увесь мед',per:'за кожну краплю меду',c:'#f0a81e',m:6,s:'e',soft:.05,lick:.03,t:"Мед обліплює ворога: кожна крапля робить його удари слабшими на 5%. Щоразу, як ти б'єш силою плоду, одна крапля дістається тобі й повертає 3% здоров'я."},
+kit('honey',{rs:{n:'Мед',g:'меду',all:'увесь мед',per:'за кожну краплю меду',c:'#f0a81e',m:6,s:'e',soft:.05,lick:.04,t:"Мед обліплює ворога: кожна крапля робить його удари слабшими на 5%. Щоразу, як ти б'єш силою плоду, одна крапля дістається тобі й повертає 4% здоров'я."},
  fld:{add:1,t:'мед тече просто з дерев: щоходу ще одна крапля на ворогові'},
  p:[["Ложка меду","Одна ложка тобі. Друга вислизає з рук, і чомусь завжди в той самий бік.",'spoonh',2,{h:[1,10,13],hl:.07,add:2},'feed p=spoonh how=sip'],
  ["Бджоли-охоронці","Бджоли вирішили, що ти їхній вулик. Переконувати їх марно.",'bee',4,{pet:{t:4,h:[2,5,6],n:'Бджоли'}},'pet p=bee by=orbit'],
@@ -762,10 +762,10 @@ const sumUp=(n,u)=>{let s=0;for(let j=0;j<n;j++)s+=(1+(u||0))**j;return s},FOET=
 function bend(K,i,b,k=1){const R0=K.p[i][4],R=JSON.parse(JSON.stringify(R0)),y={},T=[],ult=i>7,s=Math.sqrt(k),big=v=>Math.round(v*10)/10,all=f=>{f(R);for(const q of['lot','cyc'])if(R[q])R[q].forEach(x=>f(x[0]));for(const q of['wish'])if(R[q])R[q].forEach(f);if(R.jk)f(R.jk[0])};
  if(!b)return{R,y};
  if(b==='calm'){const c=plus(R,1);y.dbt=ult?4:c?1:2;T.push((c?'Усе, що мучить ворога, тримається на хід довше, і ':'')+'+'+y.dbt+' '+plu(y.dbt,['Сумнів','Сумніви','Сумнівів']))}
- if(b==='power'){let g=0;all(r=>{if(!r.h)return;const[n,a,c]=r.h,N=n>2&&!r.nr?Math.ceil(n*.6):n,f=sumUp(n,r.up)/sumUp(N,r.up)*(1.16+.14*k);r.h=[N,big(a*f),big(c*f)];if(r.per)r.per=big(r.per*(1.16+.14*k));g=Math.max(g,1.16+.14*k);r.rare=n>N});if(g){y.brk=i===4||ult;T.push((R.rare?'Ударів менше, зате разом вони сильніші на ':'Удар сильніший на ')+pc(g-1)+(y.brk?R.rare?' і збивають броню':' і збиває броню':''))}else{y.nx=1+.25*k;T.push('Наступний удар сильніший на '+pc(.25*k))}}
+ if(b==='power'){let g=0;all(r=>{if(!r.h)return;const[n,a,c]=r.h,N=n>2&&!r.nr?Math.ceil(n*.6):n,f=sumUp(n,r.up)/sumUp(N,r.up)*(1.28+.16*k);r.h=[N,big(a*f),big(c*f)];if(r.per)r.per=big(r.per*(1.28+.16*k));g=Math.max(g,1.28+.16*k);r.rare=n>N});if(g){y.brk=i===4||ult;T.push((R.rare?'Ударів менше, зате разом вони сильніші на ':'Удар сильніший на ')+pc(g-1)+(y.brk?R.rare?' і збивають броню':' і збиває броню':''))}else{y.nx=1+.35*k;T.push('Наступний удар сильніший на '+pc(.35*k))}}
  if(b==='flow'){let g=0,one=0;all(r=>{if(!r.h)return;const[n,a,c]=r.h;if(r.nr){r.h=[n+1,big(a*(.9+.1*k)),big(c*(.9+.1*k))];one=1;return}const N=n>1?Math.ceil(n*1.5):2,f=sumUp(n,r.up)/sumUp(N,r.up)*(1.08+.1*k);r.h=[N,big(a*f),big(c*f)];if(r.per)r.per=big(r.per*(1.08+.1*k));g=1.08+.1*k});if(one)T.push('На один удар більше');else if(g)T.push((R.h?R.h[0]:'Більше')+' '+(R.h?plu(R.h[0],BL):'швидких ударів')+' замість '+(R0.h?R0.h[0]:'одного')+', разом сильніше на '+pc(g-1));if(!g&&!one||i===5||i===6){y.cdr=1;T.push('інші сили готові на хід раніше')}}
- if(b==='guard'){if(R.trap&&R.trap.b<1){R.trap.b=Math.min(1,big(R.trap.b+.25)+.0001);R.trap.b=Math.round(R.trap.b*100)/100;T.push('Удар ворога слабшає на '+pc(R.trap.b))}if(R.wd){R.wd=Math.round(R.wd*(1.25+.15*k)*100)/100;T.push('Оболонка міцніша: '+pc(R.wd))}if(ult){y.sh=1;y.heal=.14*k;T.push('Ще й щит та '+pc(y.heal)+' здоров\'я')}else if(!T.length||i===5||i===6){y.heal=(i>4?.08:.05)*k;T.push('Ще й '+pc(y.heal)+' здоров\'я')}else{y.heal=.03*k;T.push('і '+pc(y.heal)+' здоров\'я')}}
- if(b==='awake'){const S=K.rs;if(R.add){R.add+=1;T.push('Плід дає більше: '+store(K,R.add))}if(R.pet&&R.pet.t<99){R.pet.t+=2;T.push('помічник лишається на два ходи довше')}if(ult){y.ex=[2,Math.round(10*k)];T.push('Після удару двічі проростає плід')}else if(R.h||i===6||i===7){y.ex=[1,Math.round(8*k)];T.push('Плід проростає і б\'є ще раз')}else{y.nf=1+.25*k;T.push('Наступна сила плоду міцніша на '+pc(.25*k))}}
+ if(b==='guard'){if(R.trap&&R.trap.b<1){R.trap.b=Math.min(1,big(R.trap.b+.25)+.0001);R.trap.b=Math.round(R.trap.b*100)/100;T.push('Удар ворога слабшає на '+pc(R.trap.b))}if(R.wd){R.wd=Math.round(R.wd*(1.25+.15*k)*100)/100;T.push('Оболонка міцніша: '+pc(R.wd))}if(ult){y.sh=1;y.heal=.05*k;T.push('Ще й щит та '+pc(y.heal)+' здоров\'я')}else if(!T.length||i===5||i===6){y.heal=(i>4?.02:.01)*k;T.push('Ще й '+pc(y.heal)+' здоров\'я')}else{y.heal=.01*k;T.push('і '+pc(y.heal)+' здоров\'я')}}
+ if(b==='awake'){const S=K.rs;if(R.add){R.add+=1;T.push('Плід дає більше: '+store(K,R.add))}if(R.pet&&R.pet.t<99){R.pet.t+=2;T.push('помічник лишається на два ходи довше')}if(ult){y.ex=[2,Math.round(18*k)];T.push('Після удару двічі проростає плід')}else if(R.h||i===6||i===7){y.ex=[1,Math.round(15*k)];T.push('Плід проростає і б\'є ще раз')}else{y.nf=1+.5*k;T.push('Наступна сила плоду міцніша на '+pc(.5*k))}}
  const t=T.map((q,j)=>j?low(q):q).join(', ');y.t=t.charAt(0).toUpperCase()+t.slice(1)+'.';return{R,y}}
 for(const id in KT){const f=FRU.F[id],K=f.kit=KT[id];K.id=id;f.ab=Object.fromEntries(FRU.ID.map((q,i)=>[q,[K.p[i][0],K.p[i][1]]]))}
 const all=(L,m)=>L.map(x=>fill(x,m));
@@ -1147,24 +1147,26 @@ function rule(r){const L=[],p=(t,c)=>L.push([t,c]);if(r.big)p('спершу за
  if(r.bl)p(pct(r.bl[0])+' твоїх ударів повз, '+turns(r.bl[1]),'b');if(r.wk)p('твої удари слабші на '+pct(r.wk[0])+', '+turns(r.wk[1]),'b');if(r.dt)p('«'+(r.dt[2]||'Рана')+'»: втрачаєш здоров\'я ще '+turns(r.dt[1]),'r');if(r.lk)p('закриває '+(r.lk[1]==='top'?'найсильнішу ':'')+'здібність на '+turns(r.lk[0]),'v');if(r.sl)p('здібності відпочивають довше на '+turns(r.sl),'v');if(r.hs)p('плід мовчить '+turns(r.hs),'v');if(r.sn)p('не ухилитися '+turns(r.sn),'v');
  if(r.hl)p('лікується на '+pct(r.hl),'y');if(r.bk)p('повертає собі давнє здоров\'я','y');if(r.wl)p('послаблює твій наступний удар на '+pct(r.wl),'b');if(r.ar)p('панцир +'+r.ar,'b');if(r.tn)p('повертає '+pct(r.tn[0])+' твоєї шкоди, '+turns(r.tn[1]),'b');if(r.dg)p('може вислизнути','b');if(r.rg)p('стає лютішим','g');if(r.mk)p('наступний удар сильніший на '+pct(r.mk),'g');if(r.mu)p('ховає намір на '+turns(r.mu),'v');if(r.sf)p('може посковзнутися сам','y');return L}
 // short pieces for the card of the intent
-function brief(st,r,m){const L=[],p=(t,c)=>L.push([t,c]),F=st.fo,v=max(1,round(avgOf(st)*m*H.soft(st)));if(m>0)p(r.n>1?forms(r.n,'удар','удари','ударів')+' по\u00a0≈'+max(1,round(v/r.n)):'шкода\u00a0≈'+v,'r');
+// after many blows that failed he watches more closely
+const sharp=st=>st.keen>1&&!st.en.mate?' Він розпалився: хитрість чи ухиляння можуть підвести, а щит тримає.':'';
+function brief(st,r,m){const L=[],p=(t,c)=>L.push([t,c]),F=st.fo,v=max(1,round(min(st.pmax*H.cap(st),avgOf(st)*m)*H.soft(st)));if(m>0)p(r.n>1?forms(r.n,'удар','удари','ударів')+' по\u00a0≈'+max(1,round(v/r.n)):'шкода\u00a0≈'+v,'r');
  if(r.th)p('крізь щити','r');if(r.sb)p('ламає щити','r');if(r.cp)p('поверне твій удар','v');if(r.wp)p('змете щити','v');if(r.vp)p('забере силу собі','r');if(r.bl)p('засліпить','b');if(r.wk)p('ослабить','b');if(r.dt)p(String(r.dt[2]||'Рана').toLowerCase().replace(/[«»!]/g,''),'r');if(r.lk)p('закриє здібність','v');if(r.sl)p('втомить плід','v');if(r.hs)p('приглушить плід','v');if(r.sn)p('скує ноги','v');
  if(r.hl||r.bk)p('загоїть рани','y');if(r.wl)p('закриється','b');if(r.ar)p('панцир +'+r.ar,'b');if(r.tn)p('уколе у відповідь','b');if(r.dg)p('вислизне','b');if(r.rg)p('розлютиться','g');if(r.mk)p('набере сили','g');if(r.mu)p('сховає намір','v');if(r.sf)p('може посковзнутися','y');return L}
 const upper=s=>s.charAt(0).toUpperCase()+s.slice(1);
 // what the captain can do about it
-const advice=(st,r)=>r.big?'Після замаху матимеш хід, щоб його зірвати.':!(r.m>0)&&!r.cp?'Удару цього ходу не буде: сміливо бий.':r.cp?'Що сильніше б\'єш зараз, то дужче повернеться.':r.th?'Щити не врятують: лови мить у кільці.':r.wp?'Щити краще прибережи на потім.':r.sb?'Одного щита замало, краще лови мить у кільці.':r.n>1?'Щит спинить лише один удар із '+r.n+'.':r.dt||r.bl||r.wk||r.lk||r.sl||r.hs||r.sn?'Спіймаєш мить у кільці, і лихих наслідків не буде.':'Щит зупинить його повністю.';
+const advice=(st,r)=>r.big?'Після замаху матимеш хід, щоб його зірвати.':!(r.m>0)&&!r.cp?r.tn?'Бий зараз: відплачувати за удари він почне з наступного ходу.':r.wl?'Бий зараз: послабить він уже наступний твій удар.':r.ar?'Бий зараз, доки панцира ще немає.':r.dg?'Бий зараз: вислизати він почне з наступного ходу.':'Удару цього ходу не буде: сміливо бий.':r.cp?'Що сильніше б\'єш зараз, то дужче повернеться.':r.th?'Щити не врятують: лови мить у кільці.':r.wp?'Щити краще прибережи на потім.':r.sb?'Одного щита замало, краще лови мить у кільці.':r.n>1?'Щит спинить лише один удар із '+r.n+'.':r.dt||r.bl||r.wk||r.lk||r.sl||r.hs||r.sn?'Спіймаєш мить у кільці, і лихих наслідків не буде.':'Щит зупинить його повністю.';
 const icon=r=>r.big?'warn':r.cp?'mirror':!(r.m>0)?r.hl?'heart':r.tn?'fang':r.dg?'smoke':'b_guard':r.n>2?'spark':r.bl?'eyeI':r.dt?'tooth':r.lk||r.sn?'lock':r.hs||r.mu?'dumb':r.sl?'dnI':r.wk?'dnI':r.wp?'cloudI':r.hl||r.vp?'heart':r.rg||r.mk?'flame':r.th?'hook':'swords';
 // the card itself: what the foe is about to do
-function intent(st){const F=st.fo;if(!F||st.over)return null;const o={c:F.c,ic:'swords',n:'',L:[],big:0},k=st.k,can=!(st.en.mate&&st.imm>0),off=s=>({...o,off:1,ic:'star',n:'Пропустить хід',s});
+function intent(st){const F=st.fo;if(!F||st.over)return null;const o={c:F.c,ic:'swords',n:'',L:[],big:0},k=st.k,can=!(st.imm>0),off=s=>({...o,off:1,ic:'star',n:'Пропустить хід',s});
  if(st.stun>0&&can&&!F.big)return off('Він оглушений.');if(F.off)return off('Замах зірвано, він утратив рівновагу.');
  if(k&&can&&!F.big&&k.asleep&&k.nap>0)return{...off('Він спить. Якщо не розбудиш ударом, хід мине без бійки.'),ic:'moonI',n:'Спить'};if(k&&can&&!F.big&&k.slo>0&&!k.sk)return off('Він ледве рухається і цього разу не встигне.');
  {const w=!F.big&&MATES.idle(st);if(w)return{...off(w.s),ic:w.ic,n:w.n}}
  if(st.k&&st.k.gag>0||st.mt&&st.mt.gag>0)return{...o,n:'Звичайний удар',L:brief(st,{n:1},1),s:st.k&&st.k.gag>0?'Без зброї він може лише бити навмання.':'Його хитрощі застигли: лишилися самі кулаки.'};
  const mv=F.nxt;if(F.big){const r=mv.r,m=r.m*(1+(r.ex||0)*(1-st.php/st.pmax)),q=max(1,F.big.need-(F.big.got||0));return{...o,big:1,ic:'warn',n:mv.n,L:brief(st,r,m),need:q,s:'Зараз ударить! Завдай ще '+q+' шкоди або оглуши його, і замах зірветься.'}}
  if(F.mute>0)return{...o,ic:'dumb',n:'???',s:'Він приховує свій намір.',hid:1};
- if(!mv)return{...o,n:'Звичайний удар',L:brief(st,{n:1},1+F.mk),s:'Без хитрощів: просто вдарить.'};
+ if(!mv)return{...o,n:'Звичайний удар',L:brief(st,{n:1},1+F.mk),s:'Без хитрощів: просто вдарить.'+sharp(st)};
  const r=mv.r,m=r.cp?echo(st,r):(r.m||0)*(1+(r.ex||0)*(1-st.php/st.pmax))*(1+(r.lo||0)*(1-st.ehp/st.emax))*(1+F.mk);
- return{...o,ic:icon(r),n:mv.n,L:r.big?[['спершу замахнеться','g'],...brief(st,{...r,n:1},m)]:brief(st,r,m),s:upper(rule(r).map(q=>q[0]).join('; '))+'. '+advice(st,r)}}
+ return{...o,ic:icon(r),n:mv.n,L:r.big?[['спершу замахнеться','g'],...brief(st,{...r,n:1},m)]:brief(st,r,m),s:upper(rule(r).map(q=>q[0]).join('; '))+'. '+advice(st,r)+(m>0?sharp(st):'')}}
 // chips of what lasts: [text, colour class, number, is it on the foe]
 function chips(st){const F=st.fo,X=st.hx,L=[];if(!X)return L;if(X.bl)L.push(['Засліплення','k',pct(X.bl.k)]);if(X.wk)L.push(['Слабкість','b','−'+pct(X.wk.k)]);for(const q of X.dt)L.push([q.t.replace(/[«»!]/g,''),'r',q.n]);if(X.hs>0)L.push(['Плід мовчить','v',X.hs]);if(X.sn>0)L.push(['Скуті ноги','v',X.sn]);
  if(F){if(F.wall)L.push(['Захист','b','−'+pct(F.wall.k),1]);if(F.thorn)L.push(['Колючий','b',F.thorn.n,1]);if(F.dg)L.push(['Слизький','k',null,1]);if(F.mk)L.push(['Набрав сили','g','+'+pct(F.mk),1])}return L}
@@ -1424,7 +1426,7 @@ function acted(st,sum){const k=st.mt;if(!k)return 0;let h=0;if(sum>0){k.sure=0;i
 function soft(st){const k=st.mt;if(!k)return 1;let m=k.rob;for(const q of k.wk)m*=1-q.k;if(k.glue)m*=1-min(.6,k.glue.k*k.glue.c);if(k.soft)m*=1-k.soft.k;if(k.tk)m*=.7;return max(.22,m)}
 const miss=st=>st.mt?1-st.mt.bl.reduce((s,q)=>s*(1-q.k),1):0;
 // does he lose his turn?
-function skip(st){const k=st.mt,en=st.en;if(!k)return null;const can=!(en.mate&&st.imm>0);
+function skip(st){const k=st.mt,en=st.en;if(!k)return null;const can=!(st.imm>0);
  if(k.asleep){if(k.nap>0&&can){k.nap--;return k.tea?{k:'tea',t:'Сьорб…',say:en.name+' відкладає зброю і п\'є чай.'}:{k:'nap',t:'Хр-р-р…',say:en.name+' солодко спить і губить хід.'}}note(st,'foe',!can?'Вистояв!':k.tea?'Чай скінчився!':'Прокинувся!','#ffe27a');k.asleep=k.nap=k.dream=k.tea=0;sync(st)}
  if(k.thick===1){k.thick=2;if(can)return{k:'slo',t:'За-а-ама-а-ах…',say:en.name+' замахується… і досі замахується.'}}if(k.thick===2){k.thick=0;k.tk=1;sync(st)}
  if(k.slo>0){k.sk=k.sk?0:1;if(k.sk){k.slo--;if(can)return{k:'slo',t:'Загруз!',say:en.name+' витягує ноги з болота й губить хід.'};note(st,'foe','Вистояв!','#ffe27a')}}
@@ -1472,7 +1474,7 @@ function save(st){const k=st.mt;if(!k||st.php>0)return 0;if(k.hold>0){st.php=1;n
 const waits=st=>{const k=st.mt;return!!k&&(k.dg>0||k.dgp>0||!!k.trap||!!k.th||k.wd>0||!!k.smear||!!k.soft||!!k.glue||k.sorry>0||!!k.asleep||k.slo>0||k.thick>0||!!k.sz)};
 /* ---- words for the screen ---- */
 // what keeps him from his turn: for the card of the intent
-function idle(st){const k=st.mt;if(!k||st.en.mate&&st.imm>0)return null;if(k.asleep&&k.nap>0)return k.tea?{ic:'tea',n:'П\'є чай',s:'Перемир\'я триває, доки ти не вдариш.'}:{ic:'moonI',n:'Спить',s:k.dream?'Перший удар по сонному буде вдвічі сильніший.':'Якщо не розбудиш ударом, хід мине без бійки.'};
+function idle(st){const k=st.mt;if(!k||st.imm>0)return null;if(k.asleep&&k.nap>0)return k.tea?{ic:'tea',n:'П\'є чай',s:'Перемир\'я триває, доки ти не вдариш.'}:{ic:'moonI',n:'Спить',s:k.dream?'Перший удар по сонному буде вдвічі сильніший.':'Якщо не розбудиш ударом, хід мине без бійки.'};
  if(k.thick===1)return{ic:'dnI',n:'Довгий замах',s:'Його удар прийде аж наступного ходу, та й то слабшим на 30%.'};if(k.slo>0&&!k.sk)return{ic:'dnI',n:'Загруз',s:'Він витягує ноги з болота і цього разу не встигне.'};return null}
 function chips(st){const k=st.mt,L=[];if(!k)return L;const p=(t,c,v,e)=>L.push([t,c,v,e]),t=n=>n>=99?'∞':n;if(k.sp>0)p('Дух','g','+'+pc(spirit(k)));
  if(k.wd>0)p('Броня','b',k.wd);if(k.dg>0)p('Повз','v',k.dg);if(k.dgp>0)p('Уклін','k',pc(k.dgp));if(k.trap)p(k.trap.P.n,'b');if(k.soft)p('Прикриття','b',k.soft.n);if(k.smear)p('Патока','b',k.smear.n);if(k.th)p('Колючий захист','b',k.th.n);if(k.hold>0)p('Незламний','g',k.hold);if(k.life)p('Серце Океану','g');

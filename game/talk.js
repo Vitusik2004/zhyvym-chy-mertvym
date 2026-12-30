@@ -989,6 +989,8 @@ const CSS=`#bondO .dlgc{display:flex;flex-direction:column;overflow:hidden}#bond
 #bondO.sunf #bnT{gap:14px}#bondO.sunf h4{font:400 17px/1.25 var(--dis);margin:2px 0 -4px}#bondO.sunf .chp{white-space:normal}`;
 // who has something to say about what
 const FAN={food:['marta'],sport:['taras','zlata'],money:['nika','vereta'],lang:['sonya','luka','vereta'],study:['luka','nika','illia','arystarkh'],read:['arystarkh','luka'],work:['yarema','bruno'],home:['yarema','marta'],people:['orest','bruno','marta'],walk:['zlata','orest','luka'],health:['orest'],create:['sonya','illia'],other:[]};
+// the same themes in words, for the cards of the friends
+const THW={food:'кухня',sport:'спорт',money:'гроші',lang:'мови',study:'навчання',read:'читання',work:'робота',home:'дім',people:'люди',walk:'прогулянки',health:'здоров\'я',create:'творчість'};
 const fill=(s,D)=>s.replace(/\{(\w)\}/g,(m,k)=>D&&D[k]!=null?String(D[k]).replace(/«/g,'„').replace(/»/g,'“'):'').replace(/…\./g,'…');
 function ui(H){const{el,btn,icEl,faceEl}=H,$=H.$,st=document.createElement('style');st.textContent=CSS;document.head.append(st);
  const no=()=>dayNo(new Date()),crew=()=>(H.world&&H.world.crew)||[],on=()=>crew().filter(c=>c.joined&&V[c.id]),byId=id=>crew().find(c=>c.id===id),name=id=>id==='tymko'?'Юнга Тимко':String((byId(id)||{}).name||'').split(' ')[0];
@@ -1029,7 +1031,11 @@ function ui(H){const{el,btn,icEl,faceEl}=H,$=H.$,st=document.createElement('styl
 
  /* a word under the list of new deeds: from the friend who knows most about one of them; without friends the cabin boy speaks */
  const quote=(id,s,ex)=>{const w=el('div','frw'),d=el('div');d.append(el('p',null,'«'+s+'»'),el('small',null,name(id)));w.append(faceEl(id,'tf',id==='tymko'?'':ex||''),d);return w};
- function remark(E){const L=E.filter(e=>!game(e));if(!L.length)return null;const F=on().map(c=>c.id),any=t=>F.length?F[H.hashS(t+no())%F.length]:'tymko',sum=L.reduce((s,e)=>s+(+e.amount||0),0);
+ // whom a real deed inspires: every friend who loves its theme, till the end of the next day
+ const zealOf=L=>{const Z={};for(const e of L)if(!game(e)&&plusE(e)){const t=e.title||'';for(const x of THEME)if(x[1].test(t))for(const id of FAN[x[0]]||[])if(!Z[id]&&(byId(id)||{}).joined)Z[id]=e}return Z},zeal=()=>zealOf(fresh(1)),loves=id=>Object.keys(FAN).filter(k=>FAN[k].includes(id)).map(k=>THW[k]);
+ function remark(E){const q=word1(E);if(!q)return null;const a=plus(new Date(),-1),t=dk(new Date()),L=E.filter(e=>e.at&&dayOf(e.at)>=a),Z=Object.keys(zealOf(L));if(!Z.length)return q;
+  const w=el('div','dew'),p=el('p','zlp on');p.append(icEl('star'),el('span',null,'Натхнення: '+Z.map(name).join(', ')+'. До кінця '+(L.some(e=>dk(new Date(e.at))===t)?'завтрашнього':'сьогоднішнього')+' дня сила в бою +25%.'));w.append(q,p);return w}
+ function word1(E){const L=E.filter(e=>!game(e));if(!L.length)return null;const F=on().map(c=>c.id),any=t=>F.length?F[H.hashS(t+no())%F.length]:'tymko',sum=L.reduce((s,e)=>s+(+e.amount||0),0);
   if(sum<0){const id=any('bad');return quote(id,say(id,'bad'),'s')}
   const G=L.filter(plusE).sort((a,b)=>b.amount-a.amount),R=recNow();if(R&&G.some(e=>acts(String(e.title||''))[R.k])){const id=(FAN.sport.find(x=>F.includes(x)))||any(R.k);return quote(id,say(id,'rec',{d:R.d}),'j')}
   for(const e of G){const id=(FAN[theme(e.title)]||[]).filter(x=>F.includes(x));if(id.length){const who=id[H.hashS(e.title+no())%id.length];return quote(who,deedWord(who,e),'j')}}
@@ -1059,5 +1065,5 @@ function ui(H){const{el,btn,icEl,faceEl}=H,$=H.$,st=document.createElement('styl
   if(!again&&F.length)tx.append(el('p','bnl','+1 до дружби з кожним біля вогнища'));
   if(go)A.append(go);A.append(btn(go?'alt':'big','Загасити вогнище',H.close));
   if(!again)H.saveInv(n=>{n.fire=dk(mon);for(const c of F){const r=bond(n,c.id);r.xp=(r.xp||0)+1}}).then(H.render,e=>console.warn(e));H.chime(1)}
- return{open,remark,call,fire,evening}}
+ return{open,remark,call,fire,evening,zeal,loves}}
 return{V,THEME,theme,short,acts,records,week,advice,monday,lastWeek,span,dk,pd,plus,ui}})();
