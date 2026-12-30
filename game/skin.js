@@ -297,10 +297,10 @@ button.wp{font:inherit;color:#2a1508;cursor:pointer;width:100%;align-content:sta
 .mtf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0}.mtf dt{color:var(--mut)}.mtf dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 @media(max-width:640px){.mtc{grid-template-columns:minmax(0,1fr)}.mtl{padding:50px 14px 0}.mtr{padding:4px 16px 18px}.mtr h3{padding-right:0}.mts{height:min(50dvh,420px)}}
 .mcb{display:grid;gap:13px;padding:18px}.mcb h3{font:400 23px/1.2 var(--dis);padding-right:44px}.mcb h4{font:700 16px/1.3 var(--ui)}.mcm{display:grid;gap:12px}.mcm[hidden]{display:none}
-.mcp{width:min(210px,70%);justify-self:center;transition:filter .2s,opacity .2s}.mcp.off{filter:grayscale(1);opacity:.55}
+.mcp{width:min(210px,70%);justify-self:center;transition:filter .2s,opacity .2s}.mcp.sm{width:148px}.mcp.sm .wh{font-size:22px}.mcp.sm .wp{padding:7px 7px 9px}.mcp.off{filter:grayscale(1);opacity:.55}
 .sw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;align-items:center;min-height:52px;cursor:pointer}.sw input{position:absolute;opacity:0;width:1px;height:1px}.sw>span{display:grid}.sw>span span{font-size:15px;color:var(--mut)}
 .swb{position:relative;width:58px;height:34px;border:3px solid var(--k);border-radius:19px;background:#cbbd9c;transition:background .16s}.swb::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--k);transition:transform .16s}.sw input:checked+.swb{background:#2aa56a}.sw input:checked+.swb::after{transform:translateX(24px)}.sw input:focus-visible+.swb{outline:3px solid var(--vio);outline-offset:3px}
-.warnp{padding:10px 13px;border-left:0;border-radius:12px;background:#ffe3b0;color:#4a2a08}.quote{padding:12px 15px;border-radius:12px;background:#2a1a4a;color:#fff;font-weight:700;font-size:17px}.mcsay{display:grid;gap:8px}.mcsay:empty{display:none}
+.warnp .rlink{color:#5327b8}.warnp{padding:10px 13px;border-left:0;border-radius:12px;background:#ffe3b0;color:#4a2a08}.quote{padding:12px 15px;border-radius:12px;background:#2a1a4a;color:#fff;font-weight:700;font-size:17px}.mcsay{display:grid;gap:8px}.mcsay:empty{display:none}
 
 /* ---------- the journal inside the game ---------- */
 .tkh{position:absolute;inset:0;width:100%;border:0;border-radius:15px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.tkh:hover{background:#ffffff2e}.tkh:focus-visible{outline:3px solid var(--vio);outline-offset:2px}.pli{position:relative}
@@ -325,7 +325,7 @@ button.wp{font:inherit;color:#2a1508;cursor:pointer;width:100%;align-content:sta
 .ver{display:flex;gap:4px;justify-content:center;align-items:center;font-size:14px;color:#fff;text-shadow:0 1px 3px #0008}.ver button{min-height:44px;padding:0 10px;background:none;border:0;color:inherit;font:600 14px/1.3 var(--ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .newv{display:grid;gap:10px;justify-items:start}.newv[hidden]{display:none}#askT{white-space:pre-line}
 /* the code of a card */
-.code{width:100%;height:84px;resize:none;padding:9px 11px;border:3px solid var(--k);border-radius:12px;background:light-dark(#fff,#241b40);color:inherit;font:500 13px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}a.abtn{text-decoration:none}
+.code{width:100%;height:84px;resize:none;padding:9px 11px;border:3px solid var(--k);border-radius:12px;background:light-dark(#fff,#241b40);color:inherit;font:500 13px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}a.abtn{text-decoration:none}a.mini.abtn{background:var(--sail);color:var(--k)}.code.inp{height:128px;font-size:16px}.code.tall{height:206px}.mcw{display:grid;gap:6px}.mcw[hidden]{display:none}
 /* ---------- uploaded photos on the common board ---------- */
 .face.pht{background:#e2c98c}.face.pht img{left:0;top:0;width:100%;height:100%;max-width:none;transform:none;object-fit:cover;object-position:50% 34%}.face.tf.pht img{transform:scale(1.5);transform-origin:50% 42%}
 .mts .wp{width:min(86%,350px);margin:0 auto;padding:16px 16px 20px;top:50%;transform:translateY(-50%) rotate(-1.2deg)}.mts .wh{font-size:clamp(34px,9vw,46px)}.mts .wf{height:auto;aspect-ratio:4/3.5;border-width:4px}.mts .wn{font-size:24px}.mts .wb{font-size:25px}.mts .ws{font-size:15px}
@@ -457,6 +457,7 @@ html:`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><de
     <div class="edit"><button id="btnEdit" type="button" class="mini">Змінити ім'я</button><button id="btnPhoto" type="button" class="mini">Змінити фото</button><button id="btnLook" type="button" class="mini" hidden>Змінити вигляд</button><button id="btnShape" type="button" class="mini" hidden>Змінити корабель</button><button type="button" id="btnInstall" class="mini" hidden>Встановити як програму</button></div><div class="status" id="status"></div><p class="ver"><span id="verT"></span><button type="button" id="verB">Що нового</button></p></div>
     <div class="hcol">
       <div class="cd newv" id="verN" hidden></div>
+      <div class="cd newv" id="dAsk" hidden></div>
       <div class="tiles" id="tiles"></div>
       <div class="cd firec" id="hFire" hidden></div>
       <div class="cd" id="dStreak"></div>
