@@ -926,7 +926,7 @@ for(const k of['calm','raise','castf','castu','taunt','win','lose','wave','drink
 for(const k in ST)aimW(ST[k],ST.relax);for(const k in AN)for(const q of AN[k])if(q[1])aimW(q[1],ST.sabre);
 // walking cycle (phase 0..1), k: 0 walk .. 1 run
 function gait(ph,k,base){const a=ph*TAU,S=mix(.26,.50,k),up=mix(.10,.26,k),f=q=>{const s=(q%1+1)%1,on=mix(.6,.42,k);if(s<on){const t=s/on;return[.0,0,mix(S,-S,t),6,mix(-14,38,t**1.6)]}const t=(s-on)/(1-on);return[.0,up*sin(t*PI),mix(-S,S,t*t*(3-2*t)),6,mix(44,-16,t)]};const l=f(ph),r=f(ph+.5),sw=sin(a+.5)*mix(.18,.30,k),b=base||{};
- return P({...b,y:-mix(.03,.075,k)+abs(sin(a+.6))*mix(.022,.05,k),rt:[mix(3,14,k),cos(a)*-6,0],sp:[mix(2,8,k),cos(a)*mix(8,14,k),0],hd:[0,0,0],lf:l,rf:r,rh:b.rh2||[.12,mix(-.47,-.30,k),mix(.05,.14,k)+sw],lh:[.12,mix(-.47,-.30,k),mix(.05,.14,k)-sw],rb:b.rb2||[0,0,0],rg:b.rg??.5,lg:.5,two:0})}
+ return P({...b,y:-mix(.03,.075,k)+abs(sin(a+.6))*mix(.022,.05,k),rt:[mix(3,14,k),cos(a)*-6,0],sp:[mix(2,8,k),cos(a)*mix(8,14,k),0],hd:[0,0,0],lf:l,rf:r,rh:b.rh2||[.12,mix(-.47,-.30,k),mix(.05,.14,k)+sw],lh:b.lh2||[.12,mix(-.47,-.30,k),mix(.05,.14,k)-sw],rb:b.rb2||[0,0,0],rg:b.rg??.5,lg:b.lg??.5,two:0})}
 const breathe=(p,t,k=1)=>{const s=sin(t*1.9),c=sin(t*1.9-.7);return{...p,y:p.y+s*.005*k,sp:[p.sp[0]+s*1.3*k,p.sp[1]+sin(t*.8)*1.2*k,p.sp[2]],hd:[p.hd[0]-s*.7*k,p.hd[1]+sin(t*.55)*2.2*k,p.hd[2]],rh:[p.rh[0]+s*.004*k,p.rh[1]+c*.009*k,p.rh[2]],lh:[p.lh[0]+s*.004*k,p.lh[1]+c*.009*k,p.lh[2]]}};
 // ---------- the living person ----------
 const _attach=attach;attach=function(per){_attach(per);const U=per.U,b=per.b;
@@ -953,4 +953,6 @@ const _attach=attach;attach=function(per){_attach(per);const U=per.U,b=per.b;
  per.blade=(k,a,z)=>{const w=(b.wp||[])[k]||null,bn=w?w.bone:k?'hand.L':'hand.R',J=b.J[bn],W=per.W[bn],Q=per.Pp[bn],p0=w?w.a:J,p1=w?w.z:mad(J,nrm(sub(J,b.J[bn.replace('hand','ftw')])),.16);a.set(...add(Q,qr(W,sub(p0,J)))).applyMatrix4(per.group.matrixWorld);z.set(...add(Q,qr(W,sub(p1,J)))).applyMatrix4(per.group.matrixWorld)};
  per.at=(bn,o,v)=>{v=v||new T.Vector3();const p=per.Pp[bn];v.set(p[0],p[1]+(o||0),p[2]);return v.applyMatrix4(per.group.matrixWorld)}};
 const ghost=(per,o={})=>make(per.spec,{...o,like:per,ghost:1});
-return{init,make,ghost,prop,armProp,env,P,REL,ST,AN,lerpP,gait,EXPR,MT,paintFace,get D(){return D},K:{P3,Geo,tr,chain,rx,ry,rz,scm,mm,WS,mul,mixc,rng,hx,add,sub,sc,nrm,crs,mad,dot,xf}}})();
+// a thing in the hand of a living person: +Y along the thing, the grip in the origin; it moves with the hand and can be taken away
+const hold=(per,sd,g,k=1)=>{const b=per.b,n='hand.'+sd,M=handM(b,sd),J=b.J[n],s=b.U*10*k,m=M.map((v,i)=>i<3?sc(v,s):sub(v,J));g.matrixAutoUpdate=false;g.matrix.set(m[0][0],m[1][0],m[2][0],m[3][0],m[0][1],m[1][1],m[2][1],m[3][1],m[0][2],m[1][2],m[2][2],m[3][2],0,0,0,1);per.bones[BI[n]].add(g);return g};
+return{init,make,ghost,hold,BI,prop,armProp,env,P,REL,ST,AN,lerpP,gait,EXPR,MT,paintFace,get D(){return D},K:{P3,Geo,tr,chain,rx,ry,rz,scm,mm,WS,mul,mixc,rng,hx,add,sub,sc,nrm,crs,mad,dot,xf}}})();
