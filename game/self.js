@@ -36,7 +36,7 @@ function beats(b,h){let same=0;for(const k in b.A)if(h.A[k]){same=1;if(b.A[k]>h.
 const icon=b=>b.ak==='Біг'?'boltI':LOOK[b.th][0],day=b=>b.d<0?'увесь тиждень':DN[b.d],cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 // the name of a blow: the number of the deed if there is one
 function cry(b){const K=Object.keys(b.A);if(K.length)return[TALK.told(K[0])(b.A[K[0]]),K.length>1?K.slice(1).map(k=>TALK.told(k)(b.A[k])).join(', '):cap(day(b))+' · '+H.kfmt(b.v)];
- let t=b.t;if(t.length>26){const c=t.slice(0,25),k=c.lastIndexOf(' ');t=c.slice(0,k>12?k:25).replace(/(?:[\s,.:;–-]+(?:й|і|та|а|про|з|зі|із|на|в|у|до|для|по|за|від))*[\s,.:;–-]*$/i,'')+'…'}return[t,cap(day(b))+' · '+H.kfmt(b.v)]}
+ let t=b.t;if(t.length>26){const c=t.slice(0,25),k=c.lastIndexOf(' ');t=c.slice(0,k>12?k:25).replace(/(?:[\s,.:;–-]+(?:й|і|та|а|про|з|зі|із|на|в|у|до|для|по|за|від|або|чи|але|що|щоб|як|не|при|без|під|над|через|після|перед|замість|майже|ще))*[\s,.:;–-]*$/i,'')+'…'}return[t,cap(day(b))+' · '+H.kfmt(b.v)]}
 // which scene: deeds of one theme do not repeat the scene one after another
 function scene(q,b){const a=ACT[b.ak],L=LOOK[b.th].slice(2),k=b.th+(b.ak||''),i=q.sc[k]=(q.sc[k]??-1)+1,w=a||L[i%L.length],s=w[0].split(' '),n=b.ak?Math.round(b.A[b.ak]):0;
  return{sc:w[0]+(n?' n='+n:'')+(b.th==='lang'?' l='+tongue(b.full):''),n:w[1],at:OWN.test(w[0])?0:AT[s[0]]||FOES.at({sc:w[0]})}}
@@ -72,7 +72,7 @@ async function strike(i){const st=H.now();if(!st||st.busy||st.over)return;const 
 // the double strikes with a deed of last week. a perfect moment lets only a half of it through
 async function answer(st,h,all){const q=st.self,w=scene(q,h),big=all?h.t:cry(h)[0];let r=null;const take=p=>{if(r)return r;p=p||st.v.S&&st.v.S.selfP||0;let v=Math.round(h.v*(p===2?.5:p===1?.75:1));if(p===2)q.good++;// the better week never falls; the weaker one stands until each of its deeds has had its blow
   if(q.C>=q.D)v=Math.min(v,st.php-1);else if(q.mine.length&&!all)v=Math.min(v,Math.ceil(st.php*.6));st.php-=v;H.hud();return r=v>0?{t:'hit',v:st.v.three?v:H.kfmt(v),big:h.v>st.pmax*.18}:{t:'block',v:0}};
- H.say(all?'Двійник збирає решту тижня в один удар!':'Двійник б\'є: '+day(h)+', «'+h.t+'».');if(st.v.S)st.v.S.selfP=0;for(let i=0;i<(all||1);i++)own(st,'spend',{side:'B'});const bar=/^pullbar/.test(w.sc);await H.show(st,'foe',{sc:w.sc,name:bar?'':big,nm:bar?big:'',c:LOOK[h.th][1],n:w.n,t:'hit',ring:w.at?1:0,at:w.at,lead:1,fun:1,hit:take});if(!r)take(0);H.hud()}
+ H.say(all?'Двійник збирає решту тижня в один удар!':'Двійник б\'є: '+day(h)+', «'+h.t+'».');if(st.v.S){st.v.S.selfP=0;st.v.S.L.fade()}for(let i=0;i<(all||1);i++)own(st,'spend',{side:'B'});const bar=/^pullbar/.test(w.sc);await H.show(st,'foe',{sc:w.sc,name:bar?'':big,nm:bar?big:'',c:LOOK[h.th][1],n:w.n,t:'hit',ring:w.at?1:0,at:w.at,lead:1,fun:1,hit:take});if(!r)take(0);H.hud()}
 
 /* ---------- the end ---------- */
 async function end(st,won){const q=st.self,gap=Math.abs(q.C-q.D),up=st.php>0;H.over(st,won);st.final=!!won;
@@ -187,16 +187,16 @@ const reach=(p,key,sd,w)=>{const q=sd==='L'?1:-1,f=sd==='L'?'lh':'rh',k=armL(p,s
  for(let i=0;i<4;i++){pose[f]=v;p.solve(pose);const h=p.Pp['hand.'+sd],x=W[0]-h[0],z=W[2]-h[2],y=p.chestYaw||0;v[0]+=q*(x*cos(y)-z*sin(y))/k;v[1]+=(W[1]-h[1])/k;v[2]+=(x*sin(y)+z*cos(y))/k}return v};
 // a straight body above the water: the height of the shoulders decides the rest, the toes stay where they are
 const plank=(p,hs,q={})=>{const J=p.b.J,b=p.base(),lf=[-.03,0,-.80,0,64],k0={...b,two:0,y:-.45,z:-.45,rt:[70,0,0],sp:[0,0,0],lf,rf:lf};p.solve(k0);const U=(p.Pp.root[1]-J.root[1])/-.45,F=p.Pp['foot.L'].slice(),L1=(dst(J['thigh.L'],J['shin.L'])+dst(J['shin.L'],J['foot.L']))*.987,L2=J['uarm.L'][1]-J['thigh.L'][1],t=Math.asin(cl((hs-F[1])/(L1+L2),-.2,.9)),k={two:0,y:-.45,z:-.45,rt:[90-t*180/PI,0,0],sp:[0,0,0],lf,rf:lf,...q};p.solve({...b,...k});const h=p.Pp['thigh.L'];k.y+=(F[1]+L1*sin(t)-h[1])/U;k.z+=(F[2]+L1*cos(t)-h[2])/U;p.solve({...b,...k});return k};
-const count=(D,at,t,q,f)=>D.S.num(at,t,{k:'cnt',t:f??.07,s:(D.S.w<560?32:52)*(1+.5*q),life:q>=1?1.0:.75,vy:q>=1?-10:0,vx:0,c:'#ffffff',c2:D.c,o:'#1a1030',big:1,r:0});
+const count=(D,at,t,q,f)=>D.S.num(at,t,{k:'cnt',t:f??.07,s:(D.S.w<560?32:52)*(1+.5*q),life:q>=1?1.0:.75,vy:q>=1?-10:0,vx:0,c:'#ffffff',c2:D.c,o:'#1a1030',big:1,r:0}),uncount=D=>D.S.num([0,0,0],'',{k:'cnt',life:.01});
 // the double strikes: the ring closes exactly when the blow comes
 const lead=(D,ms)=>{const{S,B}=D;if(!D.foe||!D.o.lead)return;const T=min(620,ms-60);S.wait(max(0,ms-60-T)).then(()=>S.ring(()=>B.at('chest'),T,{c:'#ff7a6a'})).then(r=>{S.selfP=r;if(r&&!B.gone)B.play('block',{sp:1.5})})};
 const rip=(D,x,z,a)=>{const W=D.S.W;if(W)W.rip(x,z,a);else D.S.shock([x,0,z],'#ffffff',1.6,.5)};
 // both feet at once: the end of everything that is done on a bar
 const KICK={rt:[-52,0,0],sp:[-14,0,0],hd:[14,0,0],rh:[.34,-.16,-.18],lh:[.34,-.16,-.18],re:[.8,-.2,-.6],le:[.8,-.2,-.6],rg:.9,lg:.9,lf:[.0,.86,.86,2,-62],rf:[.0,.80,.80,2,-62],ex:'shout'};
-async function kick(D,from){const{S,A,B,d,mix}=D,g=A.g,x0=g.position.x,x1=B.x-d*.98;S.to('duel',{k:7,zoom:.96});S.lines(.55,420);S.sd('swing');A.per.play([[150,{y:.1,...KICK},'o'],[400,{y:.1,...KICK},'l'],[150,{y:-.26,rt:[20,0,0],sp:[14,0,0],hd:[-6,0,0],rh:[.26,-.20,.10],lh:[.26,-.20,.10],lf:[.08,0,.12,14,0],rf:[.08,0,-.16,14,26],ex:'fight'},'i2'],[220,null,'io']]);
+async function kick(D,from){const{S,A,B,d,mix}=D,g=A.g,x0=g.position.x,x1=B.x-d*.98;uncount(D);S.to('duel',{k:7,zoom:.96});S.lines(.55,420);S.sd('swing');A.per.play([[150,{y:.1,...KICK},'o'],[400,{y:.1,...KICK},'l'],[150,{y:-.26,rt:[20,0,0],sp:[14,0,0],hd:[-6,0,0],rh:[.26,-.20,.10],lh:[.26,-.20,.10],lf:[.08,0,.12,14,0],rf:[.08,0,-.16,14,26],ex:'fight'},'i2'],[220,null,'io']]);
  await S.tw(210,k=>{g.position.x=mix(x0,x1,k);g.position.y=mix(from,.12,k)+.30*sin(k*PI)},'i');D.hit({big:1,push:.5,imp:100,impC:D.c2,stop:130});S.quake(.9);S.lines(.5,300,'#ffffff');rip(D,B.x,0,1);await D.wait(180);await S.tw(190,k=>g.position.y=.12*(1-k),'i');rip(D,g.position.x,0,.9);S.dust(A.feet(),7,1);g.position.y=0;await D.wait(200)}
-async function pullbar(D){const{S,A,B,p,d,V3,mix}=D,per=A.per,g=A.g,n=max(1,round(p.n||10)),up=p.up,dip=p.dip,H=A.h/1.74;await D.cut('raise',{show:0});per.bare=1;const X0=A.home.x,BY=(dip?1.10:2.30)*H;try{
- S.to('p',{p:V3(X0+d*(D.mob?.18:.42),(dip?.90:up?1.46:1.20)*H,0),r:(dip?1.42:up?1.92:1.72)*(D.mob?1:1.02),yaw:d*(D.mob?46:38),pit:D.mob?5:4,k:4});g.position.x=X0;g.position.z=0;
+async function pullbar(D){const{S,A,B,p,d,V3,mix}=D,per=A.per,g=A.g,n=max(1,round(p.n||10)),up=p.up,dip=p.dip,H=A.h/1.74;await D.cut('raise',{show:0});per.bare=1;const X0=A.home.x,BY=(dip?1.10:2.30)*H,low=S.h<520;try{
+ S.to('p',{p:V3(X0+d*(D.mob?.18:.42),(dip?.90:up?(D.mob?1.46:1.68):low?1.34:1.20)*H,0),r:(dip?1.42:up?(D.mob?1.92:2.24):low?1.92:1.72)*(D.mob?1:1.02),yaw:d*(D.mob?46:38),pit:D.mob?5:4,k:4});g.position.x=X0;g.position.z=0;
  // above there are his hands and his face, so the name of the blow stands below
  if(D.foe&&D.o.nm)S.title(D.o.nm,{x:D.mob?.5:.62,y:D.mob?.80:.84,s:D.mob?26:36,life:1.6,c2:D.c2,big:1});
  // it grows out of the water
@@ -211,7 +211,8 @@ async function pullbar(D){const{S,A,B,p,d,V3,mix}=D,per=A.per,g=A.g,n=max(1,roun
   K.push([170,{y:-.15,sp:[12,0,0],hd:[-20,0,0],rh:[.10,-.30,-.10],lh:[.10,-.30,-.10],two:0,ex:'calm'},'io'],[190,key(lo+.05,.08,{hd:[-22,0,0],ex:'grit'}),'o'],[120,Hg,'io']);for(let i=0;i<R;i++){const v=n<8?1:1-.50*i/R;if(up)K.push([210,U,'io'],[150,M,'l'],[190,T,'o','rep'],...i<R-1?[[230,U,'io'],[150,Hg,'io']]:[[380,{...T,ex:'fight'},'io']]);else K.push([210*v,U,'io','rep'],...i<R-1?[[150*v,Hg,'io']]:[[90,U,'l']])}
   if(!up){const sw=(z,q)=>key(lo+.03,z,q);K.push([190,sw(.02,{rt:[20,0,0],sp:[10,0,0],hd:[-20,0,0],lf:[.02,lo+.16,-.52,4,52],rf:[.02,lo+.16,-.56,4,52],ex:'grit'}),'io'],[190,sw(.06,{rt:[-34,0,0],sp:[-10,0,0],hd:[4,0,0],lf:[.02,lo+.62,.66,2,-20],rf:[.02,lo+.60,.62,2,-20],ex:'shout'}),'i2'])}}
  K.push([10,K[K.length-1][1],'l','go']);
- let c=0;const nx=V3(X0+d*(D.mob?.72:1.02),BY+(dip?.40:-.42)*H,.2),sp=1/(D.tk||1);await new Promise(r=>{per.play(K,{sp,hold:1,on:e=>{if(e==='rep'){c++;const q=c/R,L=c===R;count(D,nx,round(n*q),q);rip(D,X0,0,.35+.3*q);S.sd(L?'perfect':'swing');if(L){S.burst(nx,'#ffffff',1.2,D.c);S.quake(.3);lead(D,((dip?430:up?390:480)+210)/sp)}}else if(e==='go')r()}}).then(r)});
+ // on a phone there is no room beside the bar: the number stands above it, and where the body itself rises above the bar, at the edge of the screen
+ let c=0;const nx=D.mob&&!dip&&!up?V3(X0,BY+.46*H,0):V3(X0+d*(D.mob||low?1.5:1.2),BY+(dip?.40:-.42)*H,.2),sp=1/(D.tk||1);await new Promise(r=>{per.play(K,{sp,hold:1,on:e=>{if(e==='rep'){c++;const q=c/R,L=c===R;count(D,nx,round(n*q),q);rip(D,X0,0,.35+.3*q);S.sd(L?'perfect':'swing');if(L){S.burst(nx,'#ffffff',1.2,D.c);S.quake(.3);lead(D,((dip?430:up?390:480)+210)/sp)}}else if(e==='go')r()}}).then(r)});
  const y0=per.cur.y*sy;S.tw(260,k=>G.position.y=-2.8*H*k,'i').then(()=>D.drop(G));g.position.x=X0+d*.35;await kick(D,max(.35,y0+.2))}finally{per.bare=0;g.position.y=0}}
 async function pushups(D){const{S,A,B,p,d,V3,mix}=D,per=A.per,g=A.g,n=max(1,round(p.n||10)),hold=p.k==='hold',sq=p.k==='squat',k0=A.k;await D.cut('raise',{show:0});per.bare=1;const X0=A.home.x;try{
  S.to('p',{p:V3(X0+d*(sq?.62:.30),sq?.62:.40,0),r:sq?1.50:D.mob?1.30:1.36,yaw:d*(D.mob?34:26),pit:sq?8:9,k:4});
@@ -228,7 +229,7 @@ async function pushups(D){const{S,A,B,p,d,V3,mix}=D,per=A.per,g=A.g,n=max(1,roun
  await new Promise(r=>{per.play(K,{sp,hold:1,on:e=>{if(e==='rep'){c++;const q=c/R,L=c===R;count(D,nx,round(n*q),q);S.sd(L?'perfect':sq?'punch':'swing');rip(D,sq?X0:hx,0,.35+.5*q);if(L){S.burst(nx,'#ffffff',1.2,D.c);lead(D,(sq?310:310)/sp+(sq?270:0)+390)}}else if(e==='down'){rip(D,hx,0,.6);S.sd('punch')}else if(e==='last')lead(D,320/sp+390);else if(e==='go')r()}}).then(r)});on=0;
  // the last one goes through the whole sea
  if(sq){const Z={y:-.40,two:0,rt:[24,0,0],sp:[18,0,0],rh:[.20,-.10,.10],lh:[.20,-.10,.10],lf:[.12,0,.06,20,0],rf:[.12,0,.06,20,0],ex:'shout'};per.play([[150,{y:.55,two:0,lf:[.06,.62,-.10,10,40],rf:[.06,.55,-.16,10,46],ex:'shout'},'l'],[130,Z,'i2'],[900,Z,'l'],[260,null,'io']]);await S.wait(270)}else per.play([[70,{...U,ex:'shout'},'i2'],[640,{...U,ex:'shout'},'l'],[240,{...down,ex:'fight'},'io'],[260,null,'io']]);
- S.sd('boom');S.quake(.7);const s0=sq?X0:hx;S.drops&&S.drops({x:s0,y:.05,z:0},12,1.1);S.to('duel',{k:5,zoom:.95,pit:5});rip(D,s0,0,1);for(let i=1;i<=6;i++)S.wait(i*48).then(()=>{const x=mix(s0,B.x,i/6.4);rip(D,x,0,1);S.drops&&S.drops({x,y:.02,z:0},7,.7+.12*i)});await S.wait(330);
+ uncount(D);S.sd('boom');S.quake(.7);const s0=sq?X0:hx;S.drops&&S.drops({x:s0,y:.05,z:0},12,1.1);S.to('duel',{k:5,zoom:.95,pit:5});rip(D,s0,0,1);for(let i=1;i<=6;i++)S.wait(i*48).then(()=>{const x=mix(s0,B.x,i/6.4);rip(D,x,0,1);S.drops&&S.drops({x,y:.02,z:0},7,.7+.12*i)});await S.wait(330);
  // and rises under the foe as a pillar
  const r=D.ray().col('#5fb4ec','#f2fbff'),b=B.feet();b.y=-.05;S.sd('splash');S.splash&&S.splash(B.x,0,1.7);S.tw(150,k=>r.a(.96).set(b,V3(B.x,.1+2.9*k,0),.30+.16*k,.46+.16*k),'o');await S.wait(60);D.hit({big:1,push:.1,imp:100,impC:'#e8f8ff',stop:130});S.quake(1);const fly=B.beast?S.wait(560):D.toss(1.35,1);S.drops&&S.drops({x:B.x,y:1.6,z:0},18,1.5);for(let i=0;i<6;i++)S.wait(i*60).then(()=>S.drops&&S.drops({x:B.x,y:2.4,z:0},7,1.2));await S.tw(360,k=>r.set(b,V3(B.x,3.0-.2*k,0),.46+.03*sin(k*40),.62+.05*sin(k*34)));await S.tw(230,k=>r.a(.96*(1-k*.4)).set(b,V3(B.x,2.8*(1-k),0),.46*(1-.3*k),.62));r.off();rip(D,B.x,0,1);await fly;rip(D,B.x,0,.9);S.dust(B.feet(),6,1);await D.wait(150)}finally{per.bare=0;g.position.y=0}}
 // what has been said aloud flies by itself
@@ -248,7 +249,7 @@ async function enter(S,A,B,o){const{V3,rnd}=X,W=S.W,mob=S.mob,H=SELF.H,Y=S.yaw0;
  // the water rises and he stands on it, with the sun behind him and his face to the one who looks
  const rise=async()=>{S.dy0=0;S.to('B',{a:B,z:'full',yaw:Y-3,pit:1,cut:1,k:3.4,zoom:mob?1.2:1.34,dy:-.12});for(let i=0;i<3;i++){W.rip(B.home.x,0,.5+.2*i);S.sd('mist');await S.wait(130)}
   B.mi=null;B.refl=1;B.g.position.set(B.home.x,-9,B.home.z);B.g.visible=true;B.g.scale.x=-B.k;B.g.rotation.y=Y*PI/180;B.tone=.95;S.splash(B.home.x,0,1.5);S.quake(.5);B.play('raise',{sp:.62});S.tw(1500,k=>B.tone=.95-.71*k,'io');for(let i=0;i<7;i++)S.wait(i*80).then(()=>S.drops({x:B.home.x+rnd(-.3,.3),y:.1+i*.16,z:rnd(-.2,.2)},5,.8));await S.tw(720,k=>B.g.position.y=-(B.h+.12)*(1-k),'o');W.rip(B.home.x,0,1)};
- const go=async()=>{S.dy0=dyF(S);S.to('duel',{cut:1,zoom:1.12,k:4});S.shot.zoom=1;await light(S);S.title(o.go||'ДО БОЮ!',{y:.36,s:mob?56:100,life:.95,vy:0,c:'#fff6d0',c2:'#ff7a1f',o:'#3a0a12'});S.quake(.5);S.splash(0,-1,.7);await S.wait(520)};
+ const go=async()=>{S.dy0=dyF(S);S.to('duel',{cut:1,zoom:1.12,k:4});S.shot.zoom=1;await light(S);S.L.fade();S.title(o.go||'ДО БОЮ!',{y:.36,s:mob?56:100,life:.95,vy:0,c:'#fff6d0',c2:'#ff7a1f',o:'#3a0a12'});S.quake(.5);S.splash(0,-1,.7);await S.wait(520)};
  try{S.white(1);B.g.visible=false;B.tone=0;
   // whoever has already seen all this meets him at once
   if(o.short){B.mi='no';S.free=0;await rise();big({life:1.3});sum({life:1.2});await S.wait(620);await B.turn(B.dir*PI/2,220);await go();return}
@@ -261,9 +262,9 @@ async function enter(S,A,B,o){const{V3,rnd}=X,W=S.W,mob=S.mob,H=SELF.H,Y=S.yaw0;
   B.play('wave',{sp:1.05});await S.wait(560);S.num(()=>{const h=A.at('head');return V3(h.x+.40,h.y+.10,h.z)},'?!',{s:mob?34:46,life:.9,vy:-6,vx:0,big:1,c:'#ffffff',c2:'#ffd98a',o:'#2a1450'});A.play('shrug',{sp:1.2});await S.wait(680);
   // it lets go of the feet and runs away under the water
   B.twin=0;A.per.look=[18,18];S.to('p',{p:V3(.1,-.30,0),r:mob?1.75:2.0,yaw:Y-2,pit:8,k:3.2});W.rip(A.x,0,.7);S.wait(420).then(()=>S.tw(260,k=>B.refl=1-k));await B.go(B.home.x,0,{sp:4.6,run:1});B.mi='no';B.g.visible=false;A.per.look=null;
-  await rise();big();sum();await S.wait(520);S.to('B',{a:B,z:'bust',yaw:Y-6,pit:1,k:2.8,zoom:1.12});S.voice(B,'Я — це ти тиждень тому.',{life:1.8,c2:'#bfe0ff'});B.play('nod',{sp:.8});await S.wait(1380);B.turn(B.dir*PI/2,260);await S.wait(200);
+  await rise();S.L.fade();big();sum();await S.wait(520);S.to('B',{a:B,z:'bust',yaw:Y-6,pit:1,k:2.8,zoom:1.12});S.L.fade();S.voice(B,'Я — це ти тиждень тому.',{life:1.8,c2:'#bfe0ff'});B.play('nod',{sp:.8});await S.wait(1380);B.turn(B.dir*PI/2,260);await S.wait(200);
   // a new reflection takes the empty place
-  S.white(.6);A.mi=null;S.free=0;S.to('A',{a:A,z:'full',yaw:Y+4,pit:3,cut:1,k:2,zoom:mob?1.2:1.34,dy:-.14});W.rip(A.x,0,.9);S.lines(.4,600,'#ffffff',null,.42);A.play('taunt',{sp:1.15});if(o.me)S.title(o.me,{y:mob?.74:.78,s:mob?36:60,life:1.05,c2:'#ffd98a',o:'#2a1450'});if(o.mine)S.title(o.mine,{y:mob?.81:.88,s:mob?19:28,life:1.0,c:'#fff2d0',c2:'#fff2d0',big:0});await S.wait(960);
+  S.white(.6);A.mi=null;S.free=0;S.to('A',{a:A,z:'full',yaw:Y+4,pit:3,cut:1,k:2,zoom:mob?1.2:1.34,dy:-.14});W.rip(A.x,0,.9);S.lines(.4,600,'#ffffff',null,.42);A.play('taunt',{sp:1.15});S.L.fade();if(o.me)S.title(o.me,{y:mob?.74:.78,s:mob?36:60,life:1.05,c2:'#ffd98a',o:'#2a1450'});if(o.mine)S.title(o.mine,{y:mob?.81:.88,s:mob?19:28,life:1.0,c:'#fff2d0',c2:'#fff2d0',big:0});await S.wait(960);
   await go()}
  finally{ready()}}
 
@@ -278,11 +279,12 @@ async function win(S,A,B,o){const{V3,rnd,pick}=X,mob=S.mob,W=S.W;S.sd('win');S.f
  S.dawn=1;for(const g of[...S.lan.A,...S.lan.B]){g.dead=1;S.tw(500,k=>g.scale.setScalar(max(.001,g.s*(1-k))))}
  A.mi='no';B.tone=0;B.mi='only';B.g.scale.x=B.k;B.g.position.copy(A.g.position);B.g.rotation.y=A.g.rotation.y;B.set(1);B.U.uDis.value=0;B.per.stop();B.g.visible=true;B.refl=1;W.rip(A.x,A.z,1);S.wait(220).then(()=>W.rip(A.x,A.z,.8));
  S.to('p',under(S,A.x));A.per.look=[0,26];await S.wait(620);B.play('wave',{sp:1.0});await S.wait(760);A.per.look=null;A.play('win',{sp:1.02});B.per.stop();B.play('win',{sp:1.02});
- S.title(o.same?'НЕ СЛАБШЕ, НІЖ ТОДІ!':'ТВІЙ ТИЖДЕНЬ СИЛЬНІШИЙ!',{y:mob?.13:.14,s:mob?40:76,life:2.7,vy:0,c:'#fff6c8',c2:'#ffb01f',o:'#5a1a10'});if(!o.same)S.title('на '+o.gap+' беллі',{y:mob?.20:.27,s:mob?20:30,life:2.5,vy:0,c:'#ffffff',c2:'#ffffff',big:0});
+ // on a phone the great words take two lines, otherwise they would be small
+ S.L.fade();const say2=o.same?['НЕ СЛАБШЕ,','НІЖ ТОДІ!']:['ТВІЙ ТИЖДЕНЬ','СИЛЬНІШИЙ!'],big={s:mob?40:76,life:2.7,vy:0,c:'#fff6c8',c2:'#ffb01f',o:'#5a1a10'};if(mob)say2.forEach((t,i)=>S.title(t,{...big,y:.092+.062*i,mute:i}));else S.title(say2.join(' '),{...big,y:.14});if(!o.same)S.title('на '+o.gap+' беллі',{y:mob?.215:.27,s:mob?20:30,life:2.5,vy:0,c:'#ffffff',c2:'#ffffff',big:0});
  for(let i=0;i<30;i++)S.wait(i*55).then(()=>S.sprite(1,{x:A.x+rnd(-2.2,2.2),y:rnd(.1,.6),z:A.z+rnd(-1.6,.8),vy:rnd(.6,1.5),vx:rnd(-.2,.2),s0:.05,s1:rnd(.10,.20),i:pick([5,6]),c:pick(['#ffe9a8','#ffd27a','#ffffff']),a:1,life:rnd(1.1,2),fo:.4}));await S.wait(2300)}
 async function lose(S,A,B,o){const{V3}=X,mob=S.mob,W=S.W;S.sd('lose');S.free=1;if(S.reduce){S.title('ЩЕ НЕ ЦЬОГО РАЗУ',{y:.3});await S.wait(900);return}S.slow(.45,600);A.play('lose',{sp:1,hold:1});await S.wait(900);S.ts=1;
  // he does not laugh. he gives a hand
  S.to('duel',{k:2.2,pit:6});await B.go(A.x+.92,.02,{sp:1.7,run:0});B.g.rotation.y=-PI/2;const hand=[[340,{y:-.05,rt:[4,0,0],sp:[16,0,0],hd:[8,0,0],rh:[.06,-.18,.44],re:[.9,-.5,-.1],rb:[0,0,0],rg:.12,ex:'smile'},'io'],[2600,{y:-.05,rt:[4,0,0],sp:[17,0,0],hd:[8,0,0],rh:[.06,-.17,.45],re:[.9,-.5,-.1],rg:.12,ex:'smile'},'l'],[400,null,'io']];B.per.play(hand);
- S.to('p',{p:V3(A.x+.42,.92,0),r:.95,yaw:S.mob?24:14,pit:3,k:2.6});S.wait(420).then(()=>S.voice(B,'Поки що моя сила більша. Приходь, коли обженеш.',{life:2.1,c2:'#bfe0ff',s:mob?19:27}));await S.wait(1500);A.per.stop();A.play('rise',{sp:.85});await S.wait(1100);S.to('p',under(S,A.x+.44,{k:4.2}));A.play('nod',{sp:.9});await S.wait(420);
- S.title('ЩЕ НЕ ЦЬОГО РАЗУ',{y:mob?.13:.14,s:mob?40:70,life:2.6,vy:0,c:'#ffffff',c2:'#8fc0ff',o:'#141a48'});S.title('бракує '+o.gap+' беллі',{y:mob?.20:.26,s:mob?20:30,life:2.4,vy:0,c:'#e8f2ff',c2:'#e8f2ff',big:0});await S.wait(900);await melt(S,B,A);S.free=0;await S.wait(500)}
+ S.to('p',{p:V3(A.x+.42,.92,0),r:.95,yaw:S.mob?24:14,pit:3,k:2.6});for(const[w,t]of[[420,'Поки що моя сила більша.'],[1680,'Приходь, коли обженеш.']])S.wait(w).then(()=>S.voice(B,t,{k:'vo',life:1.3,c2:'#bfe0ff',s:mob?21:28}));await S.wait(1500);A.per.stop();A.play('rise',{sp:.85});await S.wait(1100);S.to('p',under(S,A.x+.44,{k:4.2}));A.play('nod',{sp:.9});await S.wait(420);
+ S.L.fade();S.title('ЩЕ НЕ ЦЬОГО РАЗУ',{y:mob?.13:.14,s:mob?40:70,life:2.6,vy:0,c:'#ffffff',c2:'#8fc0ff',o:'#141a48'});S.title('бракує '+o.gap+' беллі',{y:mob?.20:.26,s:mob?20:30,life:2.4,vy:0,c:'#e8f2ff',c2:'#e8f2ff',big:0});await S.wait(900);await melt(S,B,A);S.free=0;await S.wait(500)}
 return{place:S=>{stage0();return place(S)},begin,enter,spend,shatter,win,lose}})();
