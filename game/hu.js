@@ -409,9 +409,9 @@ vec3 vn=normalize(normalMatrix*objectNormal);mv.xyz+=vn*clamp(.0021*-mv.z,.0016,
 #endif
 gl_Position=projectionMatrix*mv;
 #ifndef PLANAR
-if(ly>0.){float zb=mv.z+ly*uHs*.075;gl_Position.z=(projectionMatrix[2][2]*zb+projectionMatrix[3][2])/max(-zb,.01)*gl_Position.w;}
+if(ly>0.){float zb=mv.z+ly*uHs*.075;gl_Position.z+=projectionMatrix[3][2]*(gl_Position.w/max(-zb,.01)-1.);}
 #ifdef HULL
-if(aM.w<.001&&uAura.w<=0.){float zb=mv.z*1.006-.012;gl_Position.z=(projectionMatrix[2][2]*zb+projectionMatrix[3][2])/max(-zb,.01)*gl_Position.w;}
+if(aM.w<.001&&uAura.w<=0.){float zb=mv.z*1.006-.012;gl_Position.z+=projectionMatrix[3][2]*(gl_Position.w/max(-zb,.01)-1.);}
 #endif
 #endif
 }`;
