@@ -9,14 +9,18 @@ const dist=(a,b)=>hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const WOOD='#a9683a',WOOD2='#c48a55',DARK='#5a3a24',IRON='#3a3d4c',BRASS='#e0a83a',CREAM='#f3e6cc',RED='#d9483b';
 
 /* ---------- where one can walk: +x is the left side, +z the bow ---------- */
-const NODE={a0:[1.6,2.3,-2.2],a1:[1.6,2.3,.6],a2:[1.55,2.3,3.4],a3:[1.45,2.3,5.5],b0:[-1.5,2.3,-2.2],b1:[-1.5,2.3,.6],b2:[-1.5,2.3,3.4],b3:[-1.12,2.3,5.1],
+const NODE={a0:[1.6,2.3,-2.2],a5:[1.6,2.3,-.28],a1:[1.6,2.3,.6],a2:[1.55,2.3,3.4],a3:[1.45,2.3,5.5],b0:[-1.5,2.3,-2.2],b1:[-1.5,2.3,.6],b2:[-1.5,2.3,3.4],b3:[-1.12,2.3,5.1],
  sb:[2.72,2.3,-2.6],st:[2.72,4.5,-5.2],q1:[2.62,4.5,-6.1],q2:[1.62,4.5,-6.1],q5:[1.2,4.5,-6.78],q3:[-.3,4.5,-6.8],q6:[.20,4.5,-7.95],q7:[-.14,4.5,-8.82],q4:[-1.0,4.5,-9.0],
  fb:[.6,2.3,5.95],ft:[.6,3.35,7.5],f1:[1.0,3.35,8.2],f2:[1.75,3.35,7.62],fm:[0,3.35,8.76],g1:[-.9,3.35,8.5]};
-const EDGE='a0-a1 a1-a2 a2-a3 b0-b1 b1-b2 b2-b3 a0-b0 a1-b1 a3-b3 a0-sb sb-st st-q1 q1-q2 q2-q5 q5-q3 q3-q6 q6-q7 q7-q4 a3-fb b3-fb fb-ft ft-f1 ft-f2 f1-fm fm-g1'.split(' ').map(e=>e.split('-'));
+const EDGE='a0-a5 a5-a1 a1-a2 a2-a3 b0-b1 b1-b2 b2-b3 a0-b0 a1-b1 a3-b3 a0-sb sb-st st-q1 q1-q2 q2-q5 q5-q3 q3-q6 q6-q7 q7-q4 a3-fb b3-fb fb-ft ft-f1 ft-f2 f1-fm fm-g1'.split(' ').map(e=>e.split('-'));
 function way(a,b){const D={[a]:0},F={},Q=new Set(Object.keys(NODE));while(Q.size){let u=null;for(const n of Q)if(D[n]!==undefined&&(u===null||D[n]<D[u]))u=n;if(u===null||u===b)break;Q.delete(u);for(const[x,y]of EDGE){const v=x===u?y:y===u?x:null;if(!v||!Q.has(v))continue;const d=D[u]+dist(NODE[u],NODE[v]);if(D[v]===undefined||d<D[v]){D[v]=d;F[v]=u}}}
  const L=[b];while(L[0]!==a&&F[L[0]])L.unshift(F[L[0]]);return L.map(n=>NODE[n])}
 // a place beside the captain, a place at the rail for everyone who wants to look at the sea
 const CAP={at:[2.93,4.5,-8.80],via:'q1',door:[2.55,4.5,-7.05]},RAIL=[{at:[3.2,2.3,3.15],via:'a2',yaw:PI/2},{at:[-3.2,2.3,3.2],via:'b2',yaw:-PI/2},{at:[2.62,3.35,7.98],via:'f2',yaw:PI/2-.4}];
+// what the captain's own deeds have left on board serves the whole crew (game/trace.js): the bar and the shelf
+const BAR={at:[2.68,2.3,2.17],via:'a2',door:[2.68,2.3,3.02],y:4.60,z:2.02},SHELF={at:[2.30,2.3,-.28],via:'a5',x:2.52,z:.34,read:[1.70,2.3,.12]};
+// how many times each of them can pull up, and who likes to read
+const PULLS={taras:8,vereta:6,yarema:6,bruno:4,nika:4,luka:4,marta:3,orest:3,illia:2,arystarkh:.5},READS=['luka','arystarkh','nika','illia','orest','vereta','bruno','marta'];
 
 /* ---------- moves ---------- */
 // [ms, changes of the pose, easing, event]. Hands: [out, up, forward] from the own shoulder
@@ -228,26 +232,45 @@ function Life(o){const{ship,E,cap,low,red}=o,G=new T.Group(),C=[],kill=[],tm=[],
   if(soup){await a.p.play(MV.give);give(b.p);if(b.k.sit)leave(b,'host');await b.p.play(fit(b.p,MV.eat2,1));give(null);a.p.play(MV.laugh)}else{await a.p.play('wave');for(let i=0,n=2+floor(rnd(3));i<n&&!dead;i++){const p=i%2?a.p:b.p;if(p.q)continue;await p.play(pick(['nod','shrug',MV.laugh,'nod']));await wait(rnd(.2,.8))}}
   await wait(rnd(.5,1.5));if(b.mode==='host')settle(b);b.ty=b.k.yaw;await walk(a,back(a,to),0);settle(a);busy=false}
  async function toRail(c){const r=pick(RAIL.filter(r=>C.every(q=>dist(q.home,r.at)>1)));if(!r)return;busy=true;leave(c,'guest');await walk(c,route(c,r),0);c.ty=r.yaw;c.p.idle='rail';c.mode='rail';await wait(rnd(7,13));c.mode='guest';await walk(c,back(c,r),0);settle(c);busy=false}
+ // the captain's bar: a jump, a few honest pull-ups, a landing. Shoulders and arms differ, so every key is computed for the one who hangs there
+ async function toBar(c){busy=true;leave(c,'guest');tools(c,false);await walk(c,route(c,BAR),0);if(dead)return;c.ty=PI;await wait(1);const p=c.p,g=p.group,s=g.scale.x,n=PULLS[c.id]||3;g.rotation.y=c.ty;
+  const at=y=>{p.solve({...p.base(),y});return[joint(p,'uarm.R')[1],joint(p,'head')[1]]},A=at(0),B=at(.4),f=(B[0]-A[0])/.4,w=abs(joint(p,'uarm.R')[0]-g.position.x)+.075,Y=BAR.y-.062*s,lo=(Y-arm(p,'R')*s*.975-A[0])/f,hi=(BAR.y+.075-A[1])/f;
+  const key=(y,z,q)=>{const k={y,z,rg:1,lg:1,rb:[-1,0,0],lb:[-1,0,0],re:[.7,-1,.15],le:[.7,-1,.15],lf:[.015,y+.05,-.06+z,6,34],rf:[.015,y+.10,-.13+z,6,46],...q};k.rh=reach(p,k,'R',[BAR.at[0]+w,Y,BAR.z+.01]);k.lh=reach(p,k,'L',[BAR.at[0]-w,Y,BAR.z+.01]);return k};
+  const H=key(lo,.10,{sp:[-3,0,0],hd:[-16,0,0],ex:'calm'}),U=key(mix(lo,hi,n<1?.42:1),.02,{sp:[-9,0,0],hd:[-10,0,0],ex:'grit'}),L=[[300,{y:-.13,sp:[12,0,0],hd:[-20,0,0],rh:[.10,-.30,-.10],lh:[.10,-.30,-.10],ex:'calm'},'io'],[250,key(lo+.05,.08,{hd:[-22,0,0],ex:'grit'}),'o'],[240,H,'io']];
+  for(let i=0;i<max(1,n);i++){const k=1+i/n*.35;L.push([(n<1?1100:470)*k,U,'io'],[n<1?500:120,U,'l'],[400*k,H,'io'],[90,H,'l'])}
+  L.push([190,{y:-.13,sp:[10,0,0],hd:[4,0,0],rh:[.20,-.05,.20],lh:[.20,-.05,.20],lf:[.05,0,0,12,0],rf:[.05,0,0,12,0],ex:'calm'},'i2','down'],[260,{y:0,sp:[-3,0,0],rh:[.14,-.34,.10],lh:[.14,-.34,.10],ex:n<1?'shock':'joy'},'o'],[260,null,'io']);
+  await p.play(L,{on:e=>{if(e==='down')D.dust([g.position.x,2.34,g.position.z],'#e8d2a8',5)}});if(dead)return;await p.play(n<1?'shrug':n>5?MV.might:MV.laugh);await walk(c,back(c,BAR),0);settle(c);busy=false}
+ // the captain's shelf: somebody takes a book, reads for a while and puts it back
+ const book=D.part(S=>{for(const q of[-1,1]){S.push(K.chain(tr(0,0,0),K.rz(q*.20)));S.box(q*.082,-.012,0,.160,.012,.215,'#2f6f8f',{ow:.8});S.box(q*.078,0,0,.146,.016,.196,'#fff3d6',{ow:.5});for(let i=0;i<4;i++)S.box(q*.078,.0165,-.06+i*.038,.10,.001,.008,'#9a8a78',{ow:0});S.pop()}},.010);book.visible=false;
+ const READP=P({y:-.02,sp:[7,0,0],hd:[21,0,0],lh:[-.08,-.15,.34],le:[1,-.6,-.1],lb:[0,.86,-.5],lg:.35,rh:[-.04,-.19,.30],re:[1,-.5,-.1],rp:50,rg:.25,rf:[.04,0,-.05,14,0],lf:[.04,0,.06,10,0]}),READG={...READP,rh2:READP.rh,lh2:READP.lh,rb2:READP.rb};
+ async function toShelf(c){busy=true;leave(c,'guest');tools(c,false);await walk(c,route(c,SHELF),0);if(dead)return;face(c,SHELF.x,SHELF.z+.3);await wait(.9);const p=c.p,h=o.use.shelf,low1=cl((.95-h)/.7),k={y:-.36*low1,sp:[16+22*low1,-8,0],hd:[6,0,0],re:[1,-.4,-.2],rg:.4,lh:[.10,-.30,.08],lf:[.07,0,.12*low1,14,0],rf:[.07,0,-.14*low1,14,24*low1],ex:'calm'};p.group.rotation.y=c.ty;k.rh=reach(p,k,'R',[SHELF.x,2.3+h,SHELF.z-.13]);
+  const M=v=>[[460,k,'io'],[240,{...k,rg:.9},'l','book'],[420,v?null:{...READP,ex:'smile'},'io']];
+  await p.play(M(0),{on:e=>{if(e==='book'){book.parent&&book.parent.remove(book);HU.hold(p,'L',book,1.05);book.visible=true}}});if(dead)return;/* the reader steps aside, so that the shelf itself stays in sight */p.gaitBase=READG;await walk(c,[SHELF.read],0);if(dead)return;c.mode='read';c.ty=PI-.30;for(let i=0,n=2+floor(rnd(3));i<n&&!dead;i++){await wait(rnd(2.2,3.6));if(!p.q)await p.play(MV.page)}if(dead)return;await p.play(pick(['nod','nod',MV.laugh]));c.mode='guest';p.gaitBase=READG;await walk(c,[SHELF.at],0);p.gaitBase=null;if(dead)return;
+  face(c,SHELF.x,SHELF.z+.3);await wait(.9);p.group.rotation.y=c.ty;await p.play(M(1),{on:e=>{if(e==='book')book.visible=false}});book.visible=false;c.mode='guest';await walk(c,back(c,SHELF),0);settle(c);busy=false}
+ // who goes there: those who like it most often come first; while the captain is looking at the thing, the one who stands nearest
+ const far=(c,to)=>{let a=c.at,d=0;for(const b of route(c,to)){d+=dist(a,b);a=b}return d};
+ const use=(k,now1)=>{const L=o.use&&o.use[k]?C.filter(c=>c.mode==='work'&&!c.k.up&&c.k.via&&!c.p.q&&(k==='bar'?PULLS[c.id]:READS.includes(c.id))):[];if(!L.length||red)return false;const w=k==='bar'?c=>PULLS[c.id]:c=>READS.length-READS.indexOf(c.id);L.sort((a,b)=>w(b)-w(a));const to=k==='bar'?BAR:SHELF;(k==='bar'?toBar:toShelf)(now1?L.reduce((a,b)=>far(b,to)<far(a,to)?b:a):Math.random()<.65?L[0]:pick(L));return true};let want=null;
  const look=c=>{const g=cap.group.position,a=Math.atan2(c.at[0]-g.x,c.at[2]-g.z);cap.gz=[cl(a/DG,-62,62),0];cap.tk=6};
- const story=()=>{const L=C.filter(c=>c.mode==='work'&&!c.k.up&&c.k.via);if(!L.length||red)return;const a=pick(L),B=L.filter(b=>b!==a&&b.k.guest),r=Math.random();if(B.length&&r<.62)visit(a,pick(B));else if(r<.80&&o.mode()==='sail'&&!title)toCaptain(a);else toRail(a)};
+ const story=()=>{const L=C.filter(c=>c.mode==='work'&&!c.k.up&&c.k.via);if(!L.length||red)return;if(o.use&&Math.random()<.30&&use(o.use.bar&&(!o.use.shelf||Math.random()<.55)?'bar':'shelf'))return;const a=pick(L),B=L.filter(b=>b!==a&&b.k.guest),r=Math.random();if(B.length&&r<.62)visit(a,pick(B));else if(r<.80&&o.mode()==='sail'&&!title)toCaptain(a);else toRail(a)};
  // --- joy over a real deed: {id: line}. The first one comes running, the others have their turn ---
  const turn=[];const joy=(Z,talk)=>{for(const c of C){const t=Z[c.id];if(t&&!c.joy){c.joy=t;c.p.ex0='smile';if(talk&&talk[c.id])turn.push(c);else c.hop=rnd(1,4)}else if(!t&&c.joy){c.joy=null;c.p.ex0=c.p.spec.ex||'calm'}}if(turn.length)next=now<4?6.5:min(next,1.6)};
  const cheer=()=>{for(const c of C)if(!c.p.q&&!c.way&&(c.mode==='work'||c.mode==='rail')&&Math.random()<.8){const d=rnd(.7);wait(d).then(()=>{if(!c.p.q&&!c.way)glad(c)})}};
  // something great at the side: everyone looks there
  const sight=a=>{for(const c of C)if(!c.p.q&&!c.way&&c.mode==='work'){c.p.look=[cl(wrap(a-c.p.group.rotation.y)/DG,-70,70),-2];c.lk=rnd(3,5);if(Math.random()<.5)wait(rnd(.3,1.2)).then(()=>!c.p.q&&!c.way&&c.p.play(pick(['wave',MV.look,'cheer'])))}};
- return{C,D,cap,give,glad,five,fit,board,joy,cheer,sight,story,visit,toCaptain,toRail,get word(){return word},get busy(){return busy},hold(v){busy=v},title(v){title=v;next=min(next,3)},
+ return{C,D,cap,use(k){if(o.use&&o.use[k])want=k},toBar,toShelf,give,glad,five,fit,board,joy,cheer,sight,story,visit,toCaptain,toRail,get word(){return word},get busy(){return busy},hold(v){busy=v},title(v){title=v;next=min(next,3)},
   has:id=>C.some(c=>c.id===id),
   update(dt,st){D.dt=dt;now+=dt;D.wa=st.wa;for(let i=tm.length;i--;)if(now>=tm[i][0]){const r=tm.splice(i,1)[0][1];r()}if(word&&now>word.till)word=null;
    fires=[];for(const c of C){const p=c.p,g=p.group;c.t+=dt*(c.mode==='work'?1:0);
     if(c.way){const w=c.way,q=w.L[w.i],k=g.scale.y*(p.spec.h||1.75)/1.8,v=mix(1.12,2.9,w.run)*k,d=dist(q,c.at),s=min(d,v*dt);if(d>1e-4)for(let i=0;i<3;i++)c.at[i]+=(q[i]-c.at[i])*s/d;p.gait=(p.gait+s/(mix(.87,2.0,w.run)*k))%1;const h=hypot(q[0]-c.at[0],q[2]-c.at[2]);if(h>.12)c.ty=Math.atan2(q[0]-c.at[0],q[2]-c.at[2]);if(dist(q,c.at)<.03){w.i++;if(w.i>=w.L.length){c.way=null;p.gait=null;p.blend(240);w.res()}}}
     g.position.set(c.at[0],c.at[1],c.at[2]);g.rotation.y+=wrap(c.ty-g.rotation.y)*(1-Math.exp(-dt*(c.way?9:4.5)));
-    if(c.mode==='work'&&!c.way){const i=c.w.act(dt);if(i)p.idle=i}else if(c.mode!=='rail')p.idle=c.k.sit&&c.mode==='host'?'sit':has===p?CARRYP:'relax';
+    if(c.mode==='work'&&!c.way){const i=c.w.act(dt);if(i)p.idle=i}else if(c.mode==='read')p.idle=READP;else if(c.mode!=='rail')p.idle=c.k.sit&&c.mode==='host'?'sit':has===p?CARRYP:'relax';
     if(c.w.step)c.w.step(dt);if(c.mode==='work'&&!c.way)c.w.fx&&c.w.fx(dt);else if(c.id==='marta')c.w.fx(dt);
     if(c.lk!==undefined&&(c.lk-=dt)<0){c.lk=undefined;p.look=null}
     if(c.joy&&!title){if(!red&&Math.random()<dt*.9){const q=g.position,h=p.spec.h||1.75;glim.add({x:q.x+rnd(-.35,.35),y:q.y+h*rnd(.5,1.0),z:q.z+rnd(-.35,.35),vy:rnd(.35,.7),s0:.05,s1:.20,r:rnd(TAU),vr:1,i:6,c:[1,.86,.40],a:.95,life:rnd(.9,1.6),fi:.3,fo:.5})}if(c.hop!==undefined&&(c.hop-=dt)<0){c.hop=rnd(26,48);if(!p.q&&!c.way&&c.mode==='work')glad(c)}}
     {const e=o.eye.position,v=hypot(e.x-c.at[0],e.y-c.at[1]-1.6,e.z-c.at[2])>1.15;if(g.visible!==v)g.visible=v}if(g.visible)p.update(dt)}
+   if(want&&!busy){const k=want;want=null;if(use(k,1))next=rnd(9,15)}
    if(!busy&&(next-=dt)<0){next=rnd(11,22);if(turn.length&&!title&&o.mode()==='sail'){const c=turn.shift();c.hop=rnd(20,40);next=rnd(15,22);toCaptain(c,o.talk[c.id])}else if(!title||C.length>1)story()}
    glimStep(dt);puff.step(dt,o.eye)},
   dispose(){dead=true;for(const c of C)c.p.dispose();kill.forEach(f=>f());puff.dispose();glim.dispose();ship.g.remove(G)}};
  function glimStep(dt){for(const[p,k]of fires){const f=.82+.18*sin(now*13)+.08*sin(now*29);glim.add({x:p[0],y:p[1],z:p[2],s0:(o.dark?2.6:1.0)*f*k,s1:(o.dark?2.6:1.0)*f*k,i:5,c:[1,.62,.24],a:o.dark?.55:.35,life:dt*1.2,fi:1e-6,fo:1e-6})}glim.step(dt,o.eye)}}
-return{init(t){T=t;K=HU.K;P3=K.P3;P=HU.P},CORNER,NODE,CAP,RAIL,way,off,pick:pickL,Life,MV,JOY}})();
+return{init(t){T=t;K=HU.K;P3=K.P3;P=HU.P},CORNER,NODE,CAP,RAIL,BAR,SHELF,PULLS,READS,way,off,pick:pickL,Life,MV,JOY}})();

@@ -1066,4 +1066,4 @@ function ui(H){const{el,btn,icEl,faceEl}=H,$=H.$,st=document.createElement('styl
   if(go)A.append(go);A.append(btn(go?'alt':'big','Загасити вогнище',H.close));
   if(!again)H.saveInv(n=>{n.fire=dk(mon);for(const c of F){const r=bond(n,c.id);r.xp=(r.xp||0)+1}}).then(H.render,e=>console.warn(e));H.chime(1)}
  return{open,remark,call,fire,evening,zeal,loves,joy:deedWord}}
-return{V,THEME,theme,short,acts,records,week,advice,monday,lastWeek,span,dk,pd,plus,ui}})();
+return{V,THEME,theme,short,acts,game,records,week,advice,monday,lastWeek,span,dk,pd,plus,ui}})();
