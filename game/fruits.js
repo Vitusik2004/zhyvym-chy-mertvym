@@ -1202,9 +1202,9 @@ function intent(st){const F=st.fo;if(!F||st.over)return null;const o={c:F.c,ic:'
  if(st.stun>0&&can&&!F.big)return off('Він оглушений.');if(F.off)return off('Замах зірвано, він утратив рівновагу.');
  if(k&&can&&!F.big&&k.asleep&&k.nap>0)return{...off('Він спить. Якщо не розбудиш ударом, хід мине без бійки.'),ic:'moonI',n:'Спить'};if(k&&can&&!F.big&&k.slo>0&&!k.sk)return off('Він ледве рухається і цього разу не встигне.');
  {const w=!F.big&&MATES.idle(st);if(w)return{...off(w.s),ic:w.ic,n:w.n}}
- if(ELM.out(st)&&!F.big)return{...o,ic:'e_out',n:'Стихія згасла',L:brief(st,{n:1},(1+F.mk)*ELM.K.fist),s:'Свої сили він забув: б\'є самими кулаками, і слабше. Твої удари зараз сильніші: саме час для найкращої здібності.'};
+ if(ELM.out(st)&&!F.big)return{...o,ic:'e_out',n:'Самі кулаки',L:brief(st,{n:1},(1+F.mk)*ELM.K.fist),s:'Стихія згасла, і свої сили він забув: б\'є слабше. Твої удари зараз сильніші: саме час для найкращої здібності.'};
  if(st.k&&st.k.gag>0||st.mt&&st.mt.gag>0)return{...o,n:'Звичайний удар',L:brief(st,{n:1},1),s:st.k&&st.k.gag>0?'Без зброї він може лише бити навмання.':'Його хитрощі застигли: лишилися самі кулаки.'};
- const mv=F.nxt;if(F.big){const r=mv.r,m=r.m*(1+(r.ex||0)*(1-st.php/st.pmax))*ELM.harm(st),q=max(1,F.big.need-(F.big.got||0));return{...o,big:1,ic:'warn',n:mv.n,L:brief(st,r,m),need:q,s:'Зараз ударить! Завдай ще '+q+' шкоди або оглуши його, і замах зірветься.'}}
+ const mv=F.nxt;if(F.big){const r=mv.r,m=r.m*(1+(r.ex||0)*(1-st.php/st.pmax))*ELM.harm(st),q=max(1,F.big.need-(F.big.got||0));return{...o,big:1,ic:'warn',n:mv.n,L:brief(st,r,m),need:q,s:'Зараз ударить! Завдай ще '+q+' шкоди'+(st.el&&!ELM.out(st)&&!(st.el.rest>0)?', оглуши його або згаси його стихію':' або оглуши його')+', і замах зірветься.'}}
  if(F.mute>0)return{...o,ic:'dumb',n:'???',s:'Він приховує свій намір.',hid:1};
  if(!mv)return{...o,n:'Звичайний удар',L:brief(st,{n:1},1+F.mk),s:'Без хитрощів: просто вдарить.'+sharp(st)};
  const r=mv.r,m=(r.cp?echo(st,r):(r.m||0)*(1+(r.ex||0)*(1-st.php/st.pmax))*(1+(r.lo||0)*(1-st.ehp/st.emax)))*(1+F.mk)*ELM.harm(st);

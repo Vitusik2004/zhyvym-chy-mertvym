@@ -135,7 +135,7 @@ async mist(D,q){const{S,B,d,V3,mix,rnd,any}=D,f=D.flow(24,{c:'#3aa6f0',r:.09}),r
 };
 async function quench(S,{a,b,quick}){const A=S.hero,B=S.foe;if(!A||!B||A.gone||B.gone||!SCN[a])return;const{K,rnd}=FIGHT.X,lit=K&&KIT.lit||(c=>c),c=E()[a].c,full=!S.elN&&!quick,R=ring(S);S.elN=(S.elN||0)+1;
  S.title(ELM.word(a)+'!',{x:.5,y:S.w<560?.16:.14,s:S.w<560?27:42,life:full?1.9:1.45,c:'#ffffff',c2:lit(c,.35),o:'#1a1028'});
- if(S.reduce){for(const g of R.take())S.things.drop(g);S.mark('seal',[B.x,0,B.z],{c,s0:1.4,s1:1.8,life:1.1,a:.8});B.flash(c,.6);await S.wait(760);return}
+ if(S.reduce){for(const g of R.take())S.things.drop(g);S.mark('seal',[midOf(B),0,B.z],{c:'#1a1028',s0:radOf(B)*2.9,s1:radOf(B)*3.1,life:1.2,a:.5});S.mark('seal',[midOf(B),0,B.z],{c,s0:radOf(B)*2.7,s1:radOf(B)*2.9,life:1.2,a:1});B.flash(c,.6);await S.wait(760);return}
  const D=POWV.dir(S,A,B,{c,n:0,hit:()=>null}),mob=S.w/S.h<.9,s=B.h/1.8,q={L:R.take(),r:radOf(B),x:midOf(B),s:max(.85,min(1.9,s)),full,n:k=>S.low?Math.ceil(k*.55):k,W:{s:S.w<560?36:56,life:1.15,vy:-14,c2:lit(c,.45)}};D.tk=full?1:.76;D.zk=1;
  // no ring of his on the stage: the things come now
  if(!q.L.length&&RG[b].p){const g0=RG[b];q.L=Array.from({length:q.n(6)},(_,i)=>{const t=i/6*TAU+.35,g=D.mk(g0.s,{p:g0.p,raw:1,s0:.001});g.position.set(q.x+cos(t)*q.r,g0.y||.2,B.z+sin(t)*q.r*.74);D.pop(g,160);return g});await D.wait(170)}
