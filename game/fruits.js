@@ -880,6 +880,47 @@ FRU.art=(id,cls)=>{const f=FRU.F[id],t=f&&f.th;if(!t||!A[id])return'';const m={1
 // the shape alone, for a fruit nobody has seen yet
 FRU.shade=(id,cls)=>FRU.art(id,cls).replace(/(fill|stroke)="(#[0-9a-fA-F]{6}|#fff|#ffffff)"/g,(z,k,c)=>k+'="'+(c===K?K:'#3f3958')+'"');
 FRU.by=name=>FRU.list.find(f=>f.name===name)||null})();
+/* ===== ELM: the circle of elements. Each one is stronger than the next and weaker than the one before it.
+   An element belongs to a fruit or to the nature of its owner; the weapon and the Will stand outside the circle ===== */
+const ELM=(()=>{'use strict';
+const O=['water','fire','wood','stone','storm','light','mist'];
+// n who, g of whom, a whom, v what it does to the next one in the circle, c colour
+const E={water:{n:'Вода',g:'Води',a:'Воду',v:'гасить',c:'#3aa6f0'},fire:{n:'Вогонь',g:'Вогню',a:'Вогонь',v:'палить',c:'#ff6a2e'},wood:{n:'Ліс',g:'Лісу',a:'Ліс',v:'ламає',c:'#4fb03a'},stone:{n:'Камінь',g:'Каменю',a:'Камінь',v:'спиняє',c:'#b08a5a'},
+ storm:{n:'Гроза',g:'Грози',a:'Грозу',v:'затуляє',c:'#6a78ff'},light:{n:'Світло',g:'Світла',a:'Світло',v:'розганяє',c:'#ffc928'},mist:{n:'Туман',g:'Туману',a:'Туман',v:'ховає',c:'#a98ae8'}};
+const map=o=>{const m={};for(const e in o)for(const k of o[e].split(' '))m[k]=e;return m};
+// fruits of the captains, by id
+const FRUIT=map({water:'bubble frost whale',fire:'soup confetti ember comet',wood:'paper vine honey fungi',stone:'snail rust junk magnet sand',storm:'slipper fluff whirl thunder',light:'tickle glass aurora',mist:'owl shadow mirage'});
+// fruits of the friends, by name; a friend without a fruit has the element of his craft
+const NAMED={'Плід Сузір\'їв':'light','Плід Ритму':'storm','Плід Вітрила':'storm','Плід Бурштину':'stone','Плід Маяка':'light','Плід Смоли':'wood','Плід Справжньої Ціни':'light','Плід Панцира':'stone','Плід Перцю':'fire','Плід Ввічливості':'wood','Плід Патоки':'mist','Плід Блискавичного Кроку':'storm','Плід Заводного Серця':'stone','Плід Глибини':'water','Плід Міражу':'mist'};
+const MATE=map({water:'taras',fire:'marta illia',wood:'yarema orest',mist:'vereta nika'});
+// artifacts: those without an element are not here
+const ART=map({water:'pearl scale tea',fire:'spark',wood:'net',stone:'hook anchor',storm:'compass bell heart fang',light:'lantern',mist:'smoke ink mirror crown eye'});
+// foes, by the key of their powers in FOES
+const FOE=map({water:'kaluzhi syreny vyr kraken serpent vkryga oskar vkolo vmid',fire:'cat kremin kovadlo1 viceadm dohovir sailas tron',wood:'tidvar koral1 nahlyad siryi vsud severyn vyroku',stone:'shpylky gordiy yakorya brus izolda vankor osteon vbrama yaryna',
+ storm:'protyahu jelly kassian grim shtorm vdosch felitsia murena',light:'svitanku melania prokhor selva vidma avreliy vmyto',mist:'imly b_son b_sumniv nok nihto dark vnich chornyi tin'});
+// the nameless ones: each has one of these, always the same
+const GEN={pirat:['fire','wood','storm','light','fire','wood'],dozor:['fire','stone','light']};
+// up, dn: blows at the foe; hup, hdn: his powers against the captain. an element that is out: for how many turns, how strong his bare fists are, how much stronger every blow at him is, and how many turns he watches over it afterwards
+const K={up:1.25,dn:.8,hup:1.15,hdn:.87,out:2,fist:.6,open:1.3,rest:3};
+const idx=e=>O.indexOf(e),beats=e=>O[(idx(e)+1)%7],fears=e=>O[(idx(e)+6)%7],cmp=(a,b)=>!E[a]||!E[b]?0:beats(a)===b?1:fears(a)===b?-1:0;
+const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+/* whose element is it */
+const foe=(en,lk)=>{if(!en||en.dummy||en.self)return null;if(en.mate)return FRUIT[en.mate.fid]||null;const q=FOES.list(en,lk);return q?FOE[q.key]||(GEN[q.key]?GEN[q.key][hash(en.name)%GEN[q.key].length]:null):null};
+const mate=(id,f)=>f&&NAMED[f.name]||MATE[id]||null;
+// «Вода гасить Вогонь»
+const word=a=>E[a].n+' '+E[a].v+' '+E[beats(a)].a;
+/* the fight. st.el: f the foe's element, me the captain's, src whose power is at work now, out for how many turns the foe's element is out, rest how long he watches over it then */
+const start=(f,me)=>f?{f,me:me||null,src:null,out:0,rest:0}:null;
+const mul=st=>{const q=st.el;if(!q)return 1;const k=cmp(q.src,q.f);return(k>0?K.up:k<0?K.dn:1)*(q.out>0?K.open:1)};
+const harm=st=>{const q=st.el,k=q?cmp(q.f,q.me):0;return k>0?K.hup:k<0?K.hdn:1};
+const out=st=>!!st.el&&st.el.out>0;
+// may this element put the foe's one out right now
+const can=(st,e)=>!!st.el&&!st.el.out&&!(st.el.rest>0)&&cmp(e,st.el.f)>0;
+// it goes out: what he was up to is forgotten, a raised blow falls apart
+const quench=st=>{const q=st.el;if(!q||!can(st,q.src))return false;if(st.fo&&st.fo.big)st.fo.big.got=Math.max(st.fo.big.got||0,st.fo.big.need);q.out=K.out;return true};
+// the end of a round. true: it flares up again
+const round=st=>{const q=st.el;if(!q)return false;if(q.out>0){if(--q.out)return false;q.rest=K.rest;return true}if(q.rest>0)q.rest--;return false};
+return{O,E,K,FRUIT,NAMED,MATE,ART,FOE,GEN,beats,fears,cmp,foe,mate,word,start,mul,harm,out,can,quench,round}})();
 /* ===== FOES: what the foes can do. Every power has a rule and a scene of its own, and the next one is seen beforehand ===== */
 /* A move: [name, scene of powers.js, rule]. The rule is a row of small words:
    m strength of the blow (1: the usual one, 0: no blow), n so many blows, th through shields, sb breaks more shields, big first a turn of wind-up (it can be broken),
@@ -1090,14 +1131,14 @@ const ready=st=>H.powers(st).filter(id=>!(st.cd[id]>0));
 const need=st=>{const F=st.fo,a=F.an?F.avg*1.3:st.emax*.11;return max(1,round(max(st.emax*.05,min(st.emax*.17,a))))};
 function crack(st){const F=st.fo;if(!F||!F.big)return false;F.big=null;F.off=1;F.nxt=null;return true}
 // his turn begins. gives {off} the lost turn, {wind} a wind-up, {mv,m} the move and its strength, or a plain blow
-function take(st){const F=st.fo;if(!F)return{m:1};const gag=st.k&&st.k.gag>0||st.mt&&st.mt.gag>0;let mv=gag?null:F.nxt;
+function take(st){const F=st.fo;if(!F)return{m:1};const cold=ELM.out(st),gag=st.k&&st.k.gag>0||st.mt&&st.mt.gag>0||cold;let mv=gag?null:F.nxt;
  if(F.off){F.off=0;return{off:1}}
  if(F.big){mv=F.big.mv;F.big=null}
  else if(mv&&mv.r.big){F.big={mv,need:need(st)};return{wind:1,mv}}
- if(!mv){F.last=-1;F.idle=0;const m=1+F.mk;F.mk=0;return{m,plain:1}}
+ if(!mv){F.last=-1;F.idle=0;const m=(1+F.mk)*(cold?ELM.K.fist:1);F.mk=0;return{m,plain:1,cold}}
  F.last=mv.i==null?F.L.indexOf(mv):F.L.indexOf(mv);if(mv.r.u){F.us++;F.cd[F.last]=st.turnN+6}else if(mv.r.big)F.cd[F.last]=st.turnN+4;const r=mv.r;let m=r.m||0;
  if(r.cp)m=echo(st,r)
- if(m>0){if(r.ex)m*=1+r.ex*(1-max(0,st.php)/st.pmax);if(r.lo)m*=1+r.lo*(1-st.ehp/st.emax);m*=1+F.mk;F.mk=0}
+ if(m>0){if(r.ex)m*=1+r.ex*(1-max(0,st.php)/st.pmax);if(r.lo)m*=1+r.lo*(1-st.ehp/st.emax);m*=(1+F.mk)*ELM.harm(st);F.mk=0}
  F.idle=m>0?0:1;return{mv,m,n:r.n}}
 // shields and illusions are swept away before the blow
 function sweep(st,mv){if(!mv||!mv.r.wp||!guarded(st))return false;st.shield=0;st.clone=0;st.dodge=0;if(st.dbl){st.dbl=null;st.v.dblGone&&st.v.dblGone()}st.mirror=0;const v=st.veil;st.veil=0;if(H.wipe)H.wipe(st);return v?2:1}
@@ -1161,11 +1202,12 @@ function intent(st){const F=st.fo;if(!F||st.over)return null;const o={c:F.c,ic:'
  if(st.stun>0&&can&&!F.big)return off('Він оглушений.');if(F.off)return off('Замах зірвано, він утратив рівновагу.');
  if(k&&can&&!F.big&&k.asleep&&k.nap>0)return{...off('Він спить. Якщо не розбудиш ударом, хід мине без бійки.'),ic:'moonI',n:'Спить'};if(k&&can&&!F.big&&k.slo>0&&!k.sk)return off('Він ледве рухається і цього разу не встигне.');
  {const w=!F.big&&MATES.idle(st);if(w)return{...off(w.s),ic:w.ic,n:w.n}}
+ if(ELM.out(st)&&!F.big)return{...o,ic:'e_out',n:'Стихія згасла',L:brief(st,{n:1},(1+F.mk)*ELM.K.fist),s:'Свої сили він забув: б\'є самими кулаками, і слабше. Твої удари зараз сильніші: саме час для найкращої здібності.'};
  if(st.k&&st.k.gag>0||st.mt&&st.mt.gag>0)return{...o,n:'Звичайний удар',L:brief(st,{n:1},1),s:st.k&&st.k.gag>0?'Без зброї він може лише бити навмання.':'Його хитрощі застигли: лишилися самі кулаки.'};
- const mv=F.nxt;if(F.big){const r=mv.r,m=r.m*(1+(r.ex||0)*(1-st.php/st.pmax)),q=max(1,F.big.need-(F.big.got||0));return{...o,big:1,ic:'warn',n:mv.n,L:brief(st,r,m),need:q,s:'Зараз ударить! Завдай ще '+q+' шкоди або оглуши його, і замах зірветься.'}}
+ const mv=F.nxt;if(F.big){const r=mv.r,m=r.m*(1+(r.ex||0)*(1-st.php/st.pmax))*ELM.harm(st),q=max(1,F.big.need-(F.big.got||0));return{...o,big:1,ic:'warn',n:mv.n,L:brief(st,r,m),need:q,s:'Зараз ударить! Завдай ще '+q+' шкоди або оглуши його, і замах зірветься.'}}
  if(F.mute>0)return{...o,ic:'dumb',n:'???',s:'Він приховує свій намір.',hid:1};
  if(!mv)return{...o,n:'Звичайний удар',L:brief(st,{n:1},1+F.mk),s:'Без хитрощів: просто вдарить.'+sharp(st)};
- const r=mv.r,m=r.cp?echo(st,r):(r.m||0)*(1+(r.ex||0)*(1-st.php/st.pmax))*(1+(r.lo||0)*(1-st.ehp/st.emax))*(1+F.mk);
+ const r=mv.r,m=(r.cp?echo(st,r):(r.m||0)*(1+(r.ex||0)*(1-st.php/st.pmax))*(1+(r.lo||0)*(1-st.ehp/st.emax)))*(1+F.mk)*ELM.harm(st);
  return{...o,ic:icon(r),n:mv.n,L:r.big?[['спершу замахнеться','g'],...brief(st,{...r,n:1},m)]:brief(st,r,m),s:upper(rule(r).map(q=>q[0]).join('; '))+'. '+advice(st,r)+(m>0?sharp(st):'')}}
 // chips of what lasts: [text, colour class, number, is it on the foe]
 function chips(st){const F=st.fo,X=st.hx,L=[];if(!X)return L;if(X.bl)L.push(['Засліплення','k',pct(X.bl.k)]);if(X.wk)L.push(['Слабкість','b','−'+pct(X.wk.k)]);for(const q of X.dt)L.push([q.t.replace(/[«»!]/g,''),'r',q.n]);if(X.hs>0)L.push(['Плід мовчить','v',X.hs]);if(X.sn>0)L.push(['Скуті ноги','v',X.sn]);
