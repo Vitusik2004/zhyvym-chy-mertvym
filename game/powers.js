@@ -397,6 +397,15 @@ Object.assign(PR,{
  // a flask that ought to be kept away from fire
  flaskp(k,a,c){c=c||'#7ae0a8';a(P3.lathe([[.0001,-.48],[.38,-.48],[.42,-.40],[.262,-.08],[.0001,-.08]],20),c,null,{mt:'glass'});a(P3.lathe([[.0001,-.085],[.255,-.085],[.14,.14],[.12,.36],[.17,.42],[.12,.44],[.0001,.44]],20),'#eafcff',null,{mt:'glass'});a(P3.lathe([[.25,-.11],[.276,-.10],[.262,-.06],[.24,-.06]],20),lit(c,.55),null,{ow:0,mt:'glow'});for(const[x,y,r]of[[-.12,-.26,.050],[.08,-.18,.036],[.15,-.32,.042],[-.02,-.36,.030]])a(P3.ball(r,7,5,{z:.5}),lit(c,.5),tr(x,y,.375-.44*(y+.40)),{ow:0,mt:'glow'});a(P3.lathe([[.0001,.60],[.115,.60],[.10,.42],[.0001,.42]],12),'#b88a54');a(P3.slab([[-.02,-.30],[.04,-.32],[.10,.06],[.05,.08]],.02),'#ffffff',ch(tr(-.24,0,.19),rz(-.28)),{ow:0,mt:'glow'});for(const[x,y,r]of[[.04,.70,.050],[-.05,.82,.036]])a(P3.ball(r,7,5),lit(c,.2),tr(x,y,0),{mt:'glow',ow:.5})}});
 const floor3=v=>Math.floor(v);
+/* ===== things of the circle of elements: their scenes are in elem.js ===== */
+Object.assign(PR,{
+ // a plain stone with moss on its head
+ stone(k,a,c){c=c||'#a79c8e';k.rock(0,0,0,.43,c,{h:.95,n:8,m:5});for(const[x,z,r]of[[-.08,.06,.20],[.12,-.05,.16],[.02,.20,.12]])a(P3.ball(r,8,5,{y:.34}),'#86b85a',tr(x,.33-.25*abs(x),z),{ow:.4});for(const[x,y,q]of[[-.16,-.02,.5],[.18,.06,-.4]])a(P3.tube(path([[x,y+.13,.38],[x+.05*q,y,.41],[x-.03,y-.12,.38]],[.006,.016,.005]),4),dim(c,.35),null,{ow:0})},
+ // columns of basalt, grown together
+ basalt(k,a,c){c=c||'#8d7f78';for(const[x,z,h]of[[0,-.02,.95],[.285,.02,.52],[-.28,.03,.70],[.14,-.27,.78],[-.15,-.27,.40],[.14,.27,.16],[-.15,.28,-.06]]){a(P3.lathe([[.0001,-1],[.165,-1],[.165,h-.05],[.125,h],[.0001,h]],6),x>0?c:lit(c,.08),tr(x,0,z),{flat:true});a(P3.lathe([[.0001,h],[.112,h],[.100,h+.016],[.0001,h+.016]],6),lit(c,.34),tr(x,0,z),{flat:true,ow:0});a(P3.tube(path([[x+.07,h-.20,z+.145],[x+.10,h-.34,z+.145],[x+.06,h-.52,z+.145]],[.004,.013,.004]),4),dim(c,.32),null,{ow:0})}},
+ // a cloud full of thunder
+ cloudb(k,a,c){c=c||'#5a5a90';for(const[x,y,z,r]of[[0,.06,-.02,.36],[-.35,-.02,.0,.27],[.37,-.01,-.02,.29],[-.17,.24,-.06,.25],[.18,.27,-.08,.27],[.63,-.09,.0,.17],[-.60,-.10,.0,.16]])a(P3.ball(r,16,11,{y:.84}),y>.2?lit(c,.22):lit(c,.08),tr(x,y,z));for(const[x,z,r]of[[-.02,.10,.34],[-.36,.08,.25],[.36,.08,.27]])a(P3.ball(r,14,8,{y:.34}),dim(c,.34),tr(x,-.15,z),{ow:0});a(P3.slab([[-.02,-.18],[.13,-.18],[.07,-.36],[.16,-.36],[-.05,-.70],[.0,-.45],[-.10,-.45]],.05),'#ffe45a',tr(.02,0,.20),{mt:'glow',ow:.6})}
+});
 /* ===== the stage work: how things come, fly and leave. X: the tools of FIGHT ===== */
 let X=null;const need=()=>{if(!X)X=FIGHT.X;init3();return X};
 const BCOL={calm:['#3aa0ff','#cfe9ff'],power:['#ff4a2e','#ffd3a8'],flow:['#ffa51f','#fff2bd'],guard:['#4fc45a','#e6ffd0'],awake:['#d04aff','#ffdcff']};
@@ -1466,4 +1475,4 @@ async function foe(S,o){need();const A=S.foe,B=o.target||S.hero;if(!A||!B||A.gon
  finally{if(!res&&o.hit)res=o.hit(0);D.clean();if(!B.gone&&abs(B.x-h0)>.02&&B===S.hero)S.back(B)}}
 // nothing may be left on the stage: another branch, another foe, the end
 function clean(S,all){if(!S.things)return;for(const g of[...S.things.live])if(all||!g.stay)S.things.drop(g);lightsOff(S);if(S.seaW)S.seaW.see(0);if(S.crW)S.crW.see(0);if(all){if(S.keepers)S.keepers.clear();S.powL=S.powF=S.mateL=null;if(S.hero)S.hero.halfs=false}}
-return{friend,mate,mates,kit,believe,truth,foe,wind,broke,gest,omen,sync,clash,clean,SC,PR,RL,FULL,ANS,EV,STORE,things}})();
+return{friend,mate,mates,kit,believe,truth,foe,wind,broke,gest,omen,sync,clash,clean,SC,PR,RL,FULL,ANS,EV,STORE,things,sea,dir:Dir}})();
